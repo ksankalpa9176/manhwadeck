@@ -12,18 +12,18 @@ return new class extends Migration
             $table->id();
 
             // Identity — prevents duplicates across sources
-            $table->string('series_key', 32)->unique();   // sha256(canonical_url)[:32]
-            $table->string('slug', 191)->unique();
+            $table->string('series_key', 255)->unique();   // sha256(canonical_url)[:32]
+            $table->string('slug', 255)->unique();
 
             // Core metadata
             $table->string('title');
-            $table->string('series_url', 512);
+            $table->string('series_url', 2048);
             $table->decimal('latest_chapter', 10, 2)->nullable();
             $table->bigInteger('published_at')->nullable()->index();
-            $table->string('cover_url_source', 512)->nullable();
+            $table->string('cover_url_source', 2048)->nullable();
 
             // Source tracking
-            $table->string('source', 16)->default('scraped');      // scraped | manual
+            $table->string('source', 255)->default('scraped');      // scraped | manual
             $table->foreignId('site_id')->nullable()->constrained('sites')->nullOnDelete();
             $table->unsignedBigInteger('added_by_user_id')->nullable();
             $table->boolean('scraper_tracked')->default(false)->index();

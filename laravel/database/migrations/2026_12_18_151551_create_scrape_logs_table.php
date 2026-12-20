@@ -11,9 +11,9 @@ return new class extends Migration
         Schema::create('scrape_logs', function (Blueprint $table) {
             $table->id();
             $table->foreignId('site_id')->nullable()->constrained('sites')->nullOnDelete();
-            $table->string('site', 64);                 // denormalized for filter/display
-            $table->string('table_name', 64)->nullable();
-            $table->string('trigger', 32)->default('manual');
+            $table->string('site', 255);                 // denormalized for filter/display
+            $table->string('table_name', 255)->nullable();
+            $table->string('trigger', 255)->default('manual');
             $table->unsignedBigInteger('user_id')->nullable();
             $table->string('status', 16);               // ok | error
             $table->integer('inserted')->default(0);
