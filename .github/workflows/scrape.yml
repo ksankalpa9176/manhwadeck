@@ -21,7 +21,6 @@ jobs:
         run: pip install -r requirements.txt
 
       - name: Run scraper and ingest to Laravel
-        working-directory: scraper
         env:
           SCRAPE_SECRET: ${{ secrets.SCRAPE_SECRET }}
           LARAVEL_INGEST_URL: ${{ secrets.LARAVEL_INGEST_URL }}
