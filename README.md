@@ -303,8 +303,8 @@ python -m scraper.main
 1. **Neon:** create a Postgres project and copy its connection string.
 2. **Render:** create a web service from this repo with `laravel/` as the root. Render has no native PHP runtime, so build it from a Dockerfile in `laravel/`.
 3. **Render env vars:** `APP_KEY`, `DB_CONNECTION=pgsql`, `DB_URL` (Neon connection string), `SCRAPE_SECRET`. Run `php artisan migrate --force` on deploy.
-4. **GitHub Actions:** add the ingest URL (`https://YOUR_DOMAIN/api/scrape/ingest`) and the same secret value as repository secrets. `.github/workflows/scrape.yml` runs `python -m scraper.main` on the cron.
-5. **Cloudflare:** point `manhwadeck.YOUR_DOMAIN` at the Render service with a CNAME and turn on SSL.
+4. **GitHub Actions:** add the ingest URL (`https://spectacular-hope-production-55bd9589.up.railway.app`) and the same secret value as repository secrets. `.github/workflows/scrape.yml` runs `python -m scraper.main` on the cron.
+5. **Cloudflare:** point `https://spectacular-hope-production-55bd9589.up.railway.app` at the Render service with a CNAME and turn on SSL.
 6. **Custom domain:** add the same domain in Render's dashboard.
 
 Why Render, Neon and the rest: [docs/SYSTEM_DESIGN.md](docs/SYSTEM_DESIGN.md#design-decisions).
@@ -319,7 +319,7 @@ Why Render, Neon and the rest: [docs/SYSTEM_DESIGN.md](docs/SYSTEM_DESIGN.md#des
 
 **Kavindu Sankalpa** - 1st Year Software Engineering, Open University of Sri Lanka (OUSL)
 
-Live site: `https://manhwadeck.YOUR_DOMAIN`
+Live site: `https://spectacular-hope-production-55bd9589.up.railway.app`
 
 ## License
 

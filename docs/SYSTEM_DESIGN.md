@@ -30,7 +30,7 @@ All files are in [`docs/diagrams/`](diagrams/).
 
 1. GitHub Actions runs `python -m scraper.main`.
 2. `runner.py` uses `SmartFetcher` and the `sites/arenascan` adapter, dedupes by slug, and writes `output/arenascan.json`.
-3. `send_to_laravel.py` normalizes fields, builds `output_tail`, sets `duration_seconds` and POSTs to `https://YOUR_DOMAIN/api/scrape/ingest` with `X-Scrape-Secret`.
+3. `send_to_laravel.py` normalizes fields, builds `output_tail`, sets `duration_seconds` and POSTs to `https://spectacular-hope-production-55bd9589.up.railway.app` with `X-Scrape-Secret`.
 4. `VerifyScrapeSecret` runs `hash_equals(env('SCRAPE_SECRET'), header)`.
 5. `ScrapeIngestController` runs a `DB::transaction`:
    - Matches each item by `series_key`, `slug`, then `title`.
