@@ -1,0 +1,29 @@
+﻿name: Run Manhwa Scraper
+
+on:
+  schedule:
+    - cron: "0 3 * * *"   # daily 03:00 UTC
+  workflow_dispatch:       # manual run button
+
+jobs:
+  scrape:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        working-directory: scraper
+        run: pip install -r requirements.txt
+
+      - name: Run scraper and ingest to Laravel
+        working-directory: scraper
+        env:
+          SCRAPE_SECRET: ${{ secrets.SCRAPE_SECRET }}
+          LARAVEL_INGEST_URL: ${{ secrets.LARAVEL_INGEST_URL }}
+          SCRAPE_TRIGGER: github-actions
+        run: python -m scraper.main
