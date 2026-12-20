@@ -13,6 +13,9 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        // Trust Railway's reverse proxy so HTTPS / X-Forwarded-* headers work
+        $middleware->trustProxies(at: '*');
+
         $middleware->alias([
             'scrape.secret' => \App\Http\Middleware\VerifyScrapeSecret::class,
             'admin'         => \App\Http\Middleware\EnsureAdmin::class,
