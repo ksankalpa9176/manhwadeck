@@ -9,6 +9,10 @@ Track manhwa series, log the last chapter you read, and see new chapters as soon
 ![GitHub Actions](https://img.shields.io/badge/GitHub%20Actions-cron-2088FF?logo=githubactions&logoColor=white)
 ![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)
 
+
+🔗 **Live Demo:** [spectacular-hope-production-55bd9589.up.railway.app](https://spectacular-hope-production-55bd9589.up.railway.app)
+
+
 ## Overview
 
 - ManhwaDeck is a manhwa tracker. Users add series to a reading list, log their progress, and get a bell badge when a tracked series has new chapters.
