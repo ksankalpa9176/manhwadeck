@@ -1,3 +1,10 @@
+# ── Stage 1: Build frontend assets with Node ──
+FROM node:20-alpine AS node
+WORKDIR /app
+COPY . /app
+RUN npm ci && npm run build
+
+# ── Stage 2: PHP runtime ──
 FROM php:8.4-cli
 
 RUN apt-get update && apt-get install -y \
@@ -9,6 +16,7 @@ COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 
 WORKDIR /app
 COPY . /app
+COPY --from=node /app/public/build /app/public/build
 
 RUN composer install --no-dev --optimize-autoloader --no-interaction
 
@@ -18,4 +26,4 @@ RUN mkdir -p storage/framework/cache storage/framework/sessions storage/framewor
 ENV PORT=10000
 EXPOSE 10000
 
-CMD php artisan migrate --force && php artisan serve --host=0.0.0.0 --port=${PORT}
+CMD php artisan optimize:clear && php artisan migrate --force && php artisan serve --host=0.0.0.0 --port=${PORT}
