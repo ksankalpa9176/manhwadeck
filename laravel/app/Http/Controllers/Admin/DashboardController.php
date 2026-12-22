@@ -23,7 +23,6 @@ class DashboardController extends Controller
         $recentLogs   = ScrapeLog::orderByDesc('id')->limit(10)->get();
         $sites        = Site::orderBy('name')->get();
 
-        // Per-site scraped count + latest scrape time
         $siteStats = $sites->map(function ($site) {
             $last = ScrapeLog::where('site_id', $site->id)
                 ->where('status', 'ok')
@@ -36,7 +35,6 @@ class DashboardController extends Controller
             ];
         });
 
-        // Recent catalog entries (last 20 scraped)
         $latestCatalog = Manhwa::orderByDesc('scraped_at')->limit(20)->get();
 
         return view('admin.dashboard', compact(
@@ -54,15 +52,22 @@ class DashboardController extends Controller
 
     public function catalog(Request $request)
     {
-        $filter = $request->query('filter', 'all'); // all | safe | unsafe
+        $filter = $request->query('filter', 'all');   // all | safe | unsafe
         $q      = trim((string) $request->query('q', ''));
+        $site   = $request->query('site', 'all');     // all | site_id | 'manual'
 
-        $query = Manhwa::query();
+        $query = Manhwa::query()->with('site');
 
         if ($filter === 'safe') {
             $query->where('is_safe', true);
         } elseif ($filter === 'unsafe') {
             $query->where('is_safe', false);
+        }
+
+        if ($site === 'manual') {
+            $query->where('source', 'manual');
+        } elseif ($site !== 'all' && is_numeric($site)) {
+            $query->where('site_id', (int) $site);
         }
 
         if ($q !== '') {
@@ -74,7 +79,22 @@ class DashboardController extends Controller
             ->paginate(30)
             ->withQueryString();
 
-        return view('admin.catalog', compact('manhwas', 'filter', 'q'));
+        // Per-site / source counts for the filter tabs
+        $sites = Site::orderBy('name')->get();
+        $siteCounts = $sites->mapWithKeys(function ($s) {
+            return [$s->id => Manhwa::where('site_id', $s->id)->count()];
+        });
+        $manualCount = Manhwa::where('source', 'manual')->count();
+        $allCount    = Manhwa::count();
+
+        $unsafeCount = Manhwa::where('is_safe', false)->count();
+        $safeCount   = Manhwa::where('is_safe', true)->count();
+
+        return view('admin.catalog', compact(
+            'manhwas', 'filter', 'q', 'site',
+            'sites', 'siteCounts', 'manualCount', 'allCount',
+            'unsafeCount', 'safeCount'
+        ));
     }
 
     public function toggleSafe(Manhwa $manhwa)

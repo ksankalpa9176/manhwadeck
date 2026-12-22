@@ -22,10 +22,11 @@ class FeedController extends Controller
             ->paginate(60)
             ->withQueryString();
 
-        // Hero deck: New arrivals (< 10 chapters) first, then fill with latest updates up to 6
+        // Hero deck: only SAFE titles, new arrivals (< 10 chapters) first, then latest updates up to 6
         $heroCount = 6;
 
         $newArrivals = Manhwa::query()
+            ->where('is_safe', true)
             ->whereNotNull('latest_chapter')
             ->where('latest_chapter', '>', 0)
             ->where('latest_chapter', '<', 10)
@@ -38,6 +39,7 @@ class FeedController extends Controller
 
         if ($newTitles->count() < $heroCount) {
             $extra = Manhwa::query()
+                ->where('is_safe', true)
                 ->whereNotNull('latest_chapter')
                 ->where('latest_chapter', '>', 0)
                 ->whereNotIn('id', $newTitles->pluck('id'))
@@ -49,13 +51,14 @@ class FeedController extends Controller
             $newTitles = $newTitles->concat($extra);
         }
 
-        // Most tracked (top 10)
+        // Most tracked (top 10) — only safe titles
         $popularThreshold = 3;
         $popular = collect();
         if ($q === '') {
             $popular = Manhwa::query()
                 ->select('manhwa_catalog.*', DB::raw('COUNT(user_tracking.id) as trackers_count'))
                 ->join('user_tracking', 'user_tracking.manhwa_id', '=', 'manhwa_catalog.id')
+                ->where('manhwa_catalog.is_safe', true)
                 ->groupBy('manhwa_catalog.id')
                 ->havingRaw('COUNT(user_tracking.id) >= ?', [$popularThreshold])
                 ->orderByDesc('trackers_count')

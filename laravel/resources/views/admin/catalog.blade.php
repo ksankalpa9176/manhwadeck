@@ -134,29 +134,39 @@
         .admin-tab.active { background: rgba(255, 255, 255, 0.14); border-color: rgba(255, 255, 255, 0.4); color: var(--text); }
         .admin-tab.gold { color: var(--gold); border-color: rgba(245, 196, 81, 0.35); }
 
-        /* ── FILTER / SEARCH ── */
-        .mod-bar {
+        /* ── FILTER BARS ── */
+        .mod-section-label {
             position: relative; z-index: 1;
-            display: flex; flex-wrap: wrap; align-items: center;
-            justify-content: space-between; gap: 12px;
-            margin-bottom: 20px;
+            font-size: 11.5px; font-weight: 600; text-transform: uppercase;
+            letter-spacing: 0.06em; color: var(--muted); margin: 0 0 8px;
         }
-        .filter-tabs { display: flex; flex-wrap: wrap; gap: 6px; }
+        .filter-row {
+            position: relative; z-index: 1;
+            display: flex; flex-wrap: wrap; gap: 6px;
+            margin-bottom: 16px; align-items: center;
+        }
         .filter-tab {
             height: 36px; padding: 0 14px; border-radius: 999px;
             border: 1px solid var(--line-hi); background: rgba(255, 255, 255, 0.05);
             color: var(--muted); font-size: 13px; font-weight: 600;
             display: inline-flex; align-items: center; gap: 6px;
+            transition: background 0.2s, color 0.2s, border-color 0.2s;
         }
+        .filter-tab:hover { background: rgba(255, 255, 255, 0.11); color: var(--text); }
         .filter-tab.active { background: rgba(255, 255, 255, 0.14); color: var(--text); border-color: rgba(255, 255, 255, 0.4); }
+        .filter-tab .count { font-size: 11.5px; color: var(--faint); font-variant-numeric: tabular-nums; }
+        .filter-tab.active .count { color: var(--text); }
+        .filter-tab.unsafe-tab.active { border-color: rgba(225, 29, 72, 0.5); color: #fda4af; background: rgba(225, 29, 72, 0.14); }
+        .filter-tab.safe-tab.active { border-color: rgba(110, 231, 183, 0.5); color: var(--ok); background: rgba(110, 231, 183, 0.12); }
 
-        .mod-search { display: flex; gap: 8px; }
+        .mod-search { display: flex; gap: 8px; margin-left: auto; }
         .mod-search input {
-            width: 240px; height: 36px; padding: 0 14px;
+            width: 220px; height: 36px; padding: 0 14px;
             border-radius: 999px; border: 1px solid var(--line-hi);
             background: rgba(255, 255, 255, 0.07); color: var(--text);
             font: inherit; font-size: 13.5px; outline: none;
         }
+        .mod-search input::placeholder { color: var(--faint); }
         .mod-search button {
             height: 36px; padding: 0 16px; border-radius: 999px;
             border: 1px solid var(--line-hi); background: rgba(255, 255, 255, 0.09);
@@ -196,9 +206,11 @@
             display: inline-flex; align-items: center; gap: 5px;
             padding: 3px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 600;
             border: 1px solid var(--line-hi); background: rgba(255, 255, 255, 0.06); color: var(--muted);
+            white-space: nowrap;
         }
         .pill.ok { border-color: rgba(110, 231, 183, 0.35); background: rgba(110, 231, 183, 0.1); color: var(--ok); }
         .pill.err { border-color: rgba(225, 29, 72, 0.4); background: rgba(225, 29, 72, 0.12); color: #fda4af; }
+        .pill.gold { border-color: rgba(245, 196, 81, 0.35); background: rgba(245, 196, 81, 0.1); color: var(--gold); }
 
         .toggle-btn {
             height: 34px; padding: 0 14px; border-radius: 999px;
@@ -225,7 +237,10 @@
             .board { padding: 0 16px 28px; border-radius: 22px; }
             .board-nav { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "logo auth" "links links"; padding-top: 16px; }
             .board-links { padding-inline-start: 0; }
+            .mod-search { margin-left: 0; width: 100%; }
+            .mod-search input { flex: 1; width: auto; }
         }
+        @media (min-width: 700px) { .page-shell { padding: 0 20px; margin-top: 18px; } }
     </style>
 </head>
 
@@ -285,15 +300,46 @@
                 <div class="flash">✓ {{ session('ok') }}</div>
             @endif
 
-            <div class="mod-bar">
-                <div class="filter-tabs">
-                    <a href="{{ route('admin.catalog') }}" class="filter-tab {{ $filter === 'all' ? 'active' : '' }}">All</a>
-                    <a href="{{ route('admin.catalog', ['filter' => 'safe']) }}" class="filter-tab {{ $filter === 'safe' ? 'active' : '' }}">Safe</a>
-                    <a href="{{ route('admin.catalog', ['filter' => 'unsafe']) }}" class="filter-tab {{ $filter === 'unsafe' ? 'active' : '' }}">Adult / Unsafe</a>
-                </div>
+            {{-- FILTER 1: Safety --}}
+            <p class="mod-section-label">Safety status</p>
+            <div class="filter-row">
+                <a href="{{ route('admin.catalog', array_filter(['filter' => 'all', 'site' => $site, 'q' => $q])) }}"
+                    class="filter-tab {{ $filter === 'all' ? 'active' : '' }}">
+                    All <span class="count">{{ $allCount }}</span>
+                </a>
+                <a href="{{ route('admin.catalog', array_filter(['filter' => 'safe', 'site' => $site, 'q' => $q])) }}"
+                    class="filter-tab safe-tab {{ $filter === 'safe' ? 'active' : '' }}">
+                    Safe <span class="count">{{ $safeCount }}</span>
+                </a>
+                <a href="{{ route('admin.catalog', array_filter(['filter' => 'unsafe', 'site' => $site, 'q' => $q])) }}"
+                    class="filter-tab unsafe-tab {{ $filter === 'unsafe' ? 'active' : '' }}">
+                    Adult / Unsafe <span class="count">{{ $unsafeCount }}</span>
+                </a>
+            </div>
+
+            {{-- FILTER 2: Site / scraper source --}}
+            <p class="mod-section-label">Scraper source / cycle</p>
+            <div class="filter-row">
+                <a href="{{ route('admin.catalog', array_filter(['filter' => $filter, 'site' => 'all', 'q' => $q])) }}"
+                    class="filter-tab {{ $site === 'all' ? 'active' : '' }}">
+                    All sources <span class="count">{{ $allCount }}</span>
+                </a>
+
+                @foreach ($sites as $s)
+                    <a href="{{ route('admin.catalog', array_filter(['filter' => $filter, 'site' => $s->id, 'q' => $q])) }}"
+                        class="filter-tab {{ (string)$site === (string)$s->id ? 'active' : '' }}">
+                        {{ $s->name }} <span class="count">{{ $siteCounts[$s->id] ?? 0 }}</span>
+                    </a>
+                @endforeach
+
+                <a href="{{ route('admin.catalog', array_filter(['filter' => $filter, 'site' => 'manual', 'q' => $q])) }}"
+                    class="filter-tab {{ $site === 'manual' ? 'active' : '' }}">
+                    Manual <span class="count">{{ $manualCount }}</span>
+                </a>
 
                 <form method="get" action="{{ route('admin.catalog') }}" class="mod-search">
                     <input type="hidden" name="filter" value="{{ $filter }}">
+                    <input type="hidden" name="site" value="{{ $site }}">
                     <input type="search" name="q" value="{{ $q }}" placeholder="Search titles...">
                     <button type="submit">Search</button>
                 </form>
@@ -306,7 +352,7 @@
                             <th style="width:60px;">Cover</th>
                             <th>Title</th>
                             <th>Latest Ch.</th>
-                            <th>Source</th>
+                            <th>Source / Site</th>
                             <th>Status</th>
                             <th style="width:150px;">Action</th>
                         </tr>
@@ -330,7 +376,13 @@
                                         <span class="faint">—</span>
                                     @endif
                                 </td>
-                                <td><span class="pill">{{ $m->source ?? 'unknown' }}</span></td>
+                                <td>
+                                    @if ($m->site)
+                                        <span class="pill gold">{{ $m->site->name }}</span>
+                                    @else
+                                        <span class="pill">{{ $m->source ?? 'unknown' }}</span>
+                                    @endif
+                                </td>
                                 <td>
                                     @if ($m->is_safe)
                                         <span class="pill ok">Safe</span>
@@ -350,7 +402,7 @@
                         @empty
                             <tr>
                                 <td colspan="6" class="muted" style="text-align:center; padding:36px;">
-                                    No titles found.
+                                    No titles found for this source/filter.
                                 </td>
                             </tr>
                         @endforelse
