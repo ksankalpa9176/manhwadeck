@@ -107,6 +107,8 @@
             font-size: 20px;
             color: var(--gold);
             margin-bottom: 6px;
+            position: relative;
+            z-index: 3;
         }
 
         .intro-slide h1,
@@ -115,6 +117,8 @@
             font-weight: 400;
             line-height: 1;
             letter-spacing: -.015em;
+            position: relative;
+            z-index: 3;
         }
 
         .intro-slide h1 {
@@ -132,6 +136,8 @@
             color: var(--muted);
             max-width: 540px;
             margin: 0 auto 28px;
+            position: relative;
+            z-index: 3;
         }
 
         .intro-stage .bgword {
@@ -162,103 +168,104 @@
             opacity: 1;
         }
 
-        .intro-deck {
-            position: relative;
-            width: 230px;
-            height: 322px;
-            margin: 22px auto 20px;
-            perspective: 1200px;
-        }
-
-        .intro-deck .scene {
-            position: relative;
-            width: 100%;
-            height: 100%;
-            transform-style: preserve-3d;
-            transform: rotateX(var(--rx, 5deg)) rotateY(var(--ry, -16deg));
-            transition: transform .25s linear;
-        }
-
-        .intro-deck .sheet {
-            position: absolute;
-            inset: -12px;
-            border-radius: 26px;
-            border: 1px solid rgba(255, 255, 255, .28);
-            background: linear-gradient(150deg, rgba(255, 255, 255, .16), rgba(255, 255, 255, .02) 62%);
-        }
-
-        .intro-deck .sheet-1 { transform: translate3d(18px, 0, -40px); opacity: .85; }
-        .intro-deck .sheet-2 { transform: translate3d(36px, 0, -80px); opacity: .6; }
-        .intro-deck .sheet-3 { transform: translate3d(54px, 0, -120px); opacity: .4; }
-
-        .intro-deck .cover-frame {
+        /* ── v8 Hero Character + Orbiting Cards ── */
+        .intro-world {
             position: absolute;
             inset: 0;
-            padding: 8px;
-            border-radius: 24px;
+            z-index: 1;
+            perspective: 1500px;
+            pointer-events: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .intro-hero-character {
+            position: relative;
+            height: min(70vh, 640px);
+            aspect-ratio: 3 / 4;
+            transform-style: preserve-3d;
+            transform: translateY(var(--char-y, 0)) translateZ(0);
+            transition: transform .25s linear;
+            pointer-events: none;
+        }
+
+        .intro-hero-character img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            display: block;
+            border-radius: 22px;
+            filter: drop-shadow(0 30px 50px rgba(0, 0, 0, .75));
+        }
+
+        .intro-ring {
+            position: absolute;
+            left: 50%;
+            top: 54%;
+            width: 0;
+            height: 0;
+            transform-style: preserve-3d;
+            transform: translate(-50%, -50%) rotateX(-12deg);
+        }
+
+        .intro-fc {
+            --w: clamp(96px, 11vw, 170px);
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: var(--w);
+            aspect-ratio: 2 / 3;
+            margin: calc(var(--w) * -.75) 0 0 calc(var(--w) / -2);
+            padding: 6px;
+            border-radius: 20px;
             border: 1px solid rgba(255, 255, 255, .4);
             background: linear-gradient(150deg, rgba(255, 255, 255, .3), rgba(255, 255, 255, .07));
             box-shadow: 0 40px 70px rgba(0, 0, 0, .6);
-            transform-style: preserve-3d;
+            will-change: transform, opacity;
+            opacity: 0;
         }
 
-        .intro-deck .cover {
+        .intro-fc .art {
             position: relative;
             width: 100%;
             height: 100%;
-            border-radius: 18px;
+            border-radius: 14px;
             overflow: hidden;
             background: #1b1f3a;
         }
 
-        .intro-deck .cover img {
+        .intro-fc .art img {
+            position: absolute;
+            inset: 0;
             width: 100%;
             height: 100%;
             object-fit: cover;
             display: block;
         }
 
-        .intro-deck .cover::after {
+        .intro-fc .art::after {
             content: "";
             position: absolute;
             inset: 0;
-            background: linear-gradient(to top, rgba(8, 7, 12, .8) 0%, rgba(8, 7, 12, 0) 50%);
+            background: linear-gradient(to top, rgba(8, 7, 12, .8) 0%, rgba(8, 7, 12, 0) 55%);
         }
 
-        .intro-deck .cover-title {
+        .intro-fc .meta {
             position: absolute;
-            left: 14px;
-            bottom: 14px;
-            right: 14px;
+            left: 10px;
+            right: 10px;
+            bottom: 10px;
             z-index: 2;
-            font-family: var(--serif);
-            font-size: 19px;
-            line-height: 1.05;
-            text-align: left;
-            text-shadow: 0 2px 10px rgba(0, 0, 0, .8);
         }
 
-        .intro-deck .chip {
-            position: absolute;
-            right: -22px;
-            bottom: 36px;
-            z-index: 5;
-            padding: 8px 14px;
-            border-radius: 12px;
-            border: 1px solid rgba(255, 255, 255, .35);
-            background: rgba(16, 15, 22, .7);
-            font-size: 13px;
-            font-weight: 600;
-            transform: translateZ(60px);
-        }
-
-        .intro-deck .chip b {
+        .intro-fc b {
+            display: block;
             font-family: var(--serif);
-            font-style: italic;
             font-weight: 400;
-            font-size: 18px;
-            color: var(--gold);
-            margin-left: 4px;
+            font-size: clamp(13px, 1.3vw, 19px);
+            line-height: 1.05;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, .8);
         }
 
         .intro-glass-card {
@@ -269,6 +276,8 @@
             border: 1px solid var(--line-hi);
             box-shadow: 0 24px 50px rgba(0, 0, 0, .5);
             text-align: left;
+            position: relative;
+            z-index: 3;
         }
 
         .intro-glass-card .progress-row {
@@ -308,6 +317,8 @@
             border: 1px solid var(--line-hi);
             font-size: 14px;
             margin-bottom: 18px;
+            position: relative;
+            z-index: 3;
         }
 
         .bell-icon { position: relative; display: inline-flex; }
@@ -335,6 +346,8 @@
             justify-content: center;
             flex-wrap: wrap;
             margin: 18px 0 30px;
+            position: relative;
+            z-index: 3;
         }
 
         .intro-stats .stat {
@@ -365,6 +378,8 @@
             flex-wrap: wrap;
             justify-content: center;
             margin-top: 10px;
+            position: relative;
+            z-index: 3;
         }
 
         .intro-slide .hero-cta {
@@ -390,6 +405,8 @@
             text-decoration: none;
             border-bottom: 1px dashed rgba(255, 255, 255, .2);
             padding-bottom: 2px;
+            position: relative;
+            z-index: 3;
         }
 
         .scroll-hint {
@@ -401,6 +418,7 @@
             color: var(--faint);
             letter-spacing: .08em;
             text-transform: uppercase;
+            z-index: 3;
         }
 
         /* ══════════════════════════════════════════
@@ -1586,7 +1604,8 @@
             .intro-slide h1 { font-size: clamp(36px, 10.5vw, 54px); }
             .intro-slide h2 { font-size: clamp(30px, 8vw, 44px); }
             .intro-stats { display: none; }
-            .intro-deck { width: 190px; height: 266px; }
+            .intro-hero-character { height: min(48vh, 380px); }
+            .intro-fc { --w: clamp(72px, 20vw, 110px); }
         }
 
         @media (min-width: 700px) {
@@ -1640,24 +1659,42 @@
 
                 <div class="intro-track" id="introTrack">
 
-                    {{-- Slide 0 --}}
+                    {{-- Slide 0: hero character + orbiting cards --}}
                     <div class="intro-slide" data-step="0">
                         <p class="eyebrow">Track · Read · Never miss</p>
                         <h1>Your manhwa deck,<br>always up to date.</h1>
                         <p class="sub">A reading list, progress tracker, and new-chapter alerts — built for readers who follow dozens of series.</p>
 
-                        <div class="intro-deck">
-                            <div class="scene" id="introScene">
-                                <div class="sheet sheet-3"></div>
-                                <div class="sheet sheet-2"></div>
-                                <div class="sheet sheet-1"></div>
-                                <div class="cover-frame">
-                                    <div class="cover">
-                                        <img src="{{ $intro['cover'] }}" alt="{{ $intro['title'] }}"
-                                            referrerpolicy="no-referrer" onerror="this.style.display='none'">
-                                        <div class="cover-title">{{ $intro['title'] }}</div>
+                        <div class="intro-world" aria-hidden="true">
+                            <div class="intro-hero-character" id="introHeroChar">
+                                <img src="{{ $intro['cover'] }}" alt="Manhwa character"
+                                    referrerpolicy="no-referrer" onerror="this.style.display='none'">
+                            </div>
+
+                            <div class="intro-ring" id="introRing">
+                                <div class="intro-fc" data-i="0">
+                                    <div class="art">
+                                        <img src="https://arenascan.com/wp-content/uploads/2025/06/Becoming-The-Villains-Family.jpg" alt="" referrerpolicy="no-referrer">
+                                        <div class="meta"><b>Becoming The Villain’s Family</b></div>
                                     </div>
-                                    <div class="chip">Chapter <b>{{ $intro['chapter'] }}</b></div>
+                                </div>
+                                <div class="intro-fc" data-i="1">
+                                    <div class="art">
+                                        <img src="https://arenascan.com/wp-content/uploads/2025/07/750146c1-09f7-437e-9f25-079b7c3deab4.jpg" alt="" referrerpolicy="no-referrer">
+                                        <div class="meta"><b>Another Typical Fantasy Romance</b></div>
+                                    </div>
+                                </div>
+                                <div class="intro-fc" data-i="2">
+                                    <div class="art">
+                                        <img src="https://arenascan.com/wp-content/uploads/2025/09/9bb73a0c-c8e4-464b-aae6-23fe5444d998.webp" alt="" referrerpolicy="no-referrer">
+                                        <div class="meta"><b>Your Highness, This Is Just a Novel</b></div>
+                                    </div>
+                                </div>
+                                <div class="intro-fc" data-i="3">
+                                    <div class="art">
+                                        <img src="https://arenascan.com/wp-content/uploads/2025/06/Becoming-The-Villains-Family.jpg" alt="" referrerpolicy="no-referrer">
+                                        <div class="meta"><b>Another Title</b></div>
+                                    </div>
                                 </div>
                             </div>
                         </div>
@@ -2626,10 +2663,20 @@
                 const track = document.getElementById('introTrack');
                 const bgword = document.getElementById('introBgword');
                 const scene = document.getElementById('introScene');
+                const ring = document.getElementById('introRing');
+                const heroChar = document.getElementById('introHeroChar');
+                const floatingCards = ring ? Array.from(ring.querySelectorAll('.intro-fc')) : [];
                 if (!flow || !track) return;
 
                 const bgSpans = bgword ? bgword.querySelectorAll('span') : [];
                 const slidesCount = 5;
+
+                const positions = [
+                    { x: -260, y: -120, z: 40, r: -18 },
+                    { x:  260, y: -140, z: 20, r:  20 },
+                    { x: -220, y:  140, z: 60, r: -10 },
+                    { x:  240, y:  160, z: 30, r:  14 },
+                ];
 
                 function update() {
                     const rect = flow.getBoundingClientRect();
@@ -2647,6 +2694,19 @@
                         scene.style.setProperty('--ry', (-16 + progress * 22).toFixed(2) + 'deg');
                         scene.style.setProperty('--rx', (5 - progress * 4).toFixed(2) + 'deg');
                     }
+
+                    const heroProgress = Math.min(1, progress * slidesCount);
+                    if (heroChar) {
+                        heroChar.style.setProperty('--char-y', `${heroProgress * -80}px`);
+                    }
+
+                    floatingCards.forEach((card, idx) => {
+                        const p = positions[idx % positions.length];
+                        const appear = Math.min(1, Math.max(0, 1 - heroProgress * 1.4));
+                        card.style.opacity = String(appear);
+                        card.style.transform =
+                            `translate3d(${p.x + heroProgress * 60}px, ${p.y}px, ${p.z}px) rotateY(${p.r}deg) scale(${0.9 + appear * 0.1})`;
+                    });
                 }
 
                 window.addEventListener('scroll', () => requestAnimationFrame(update), { passive: true });
