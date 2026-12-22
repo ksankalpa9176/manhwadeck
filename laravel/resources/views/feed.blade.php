@@ -253,6 +253,8 @@
             box-shadow: 0 40px 70px rgba(0, 0, 0, .6);
             opacity: 0;
             will-change: transform, opacity;
+            transform-style: preserve-3d;
+            transition: opacity .6s ease;
         }
 
         .fc .art {
@@ -2581,7 +2583,7 @@
                 const ring = document.getElementById('ring');
                 const hero = document.getElementById('hero');
                 const dots = document.getElementById('dots');
-                if (!flow || !stageEl) return;
+                if (!flow || !stageEl || !ring) return;
 
                 const scs = Array.from(copy.querySelectorAll('.sc'));
                 const bgSpans = Array.from(bgword.querySelectorAll('span'));
