@@ -1624,7 +1624,7 @@ body { isolation: isolate; }
                         <h2>Build your deck.</h2>
                         <p class="ix-sub">Join free, track your first series, and get notified when a new chapter drops.</p>
                         <div class="ix-stats">
-                            <div class="ix-stat"><div class="num">276</div><div class="lbl">Series in catalog</div></div>
+                            <div class="ix-stat"><div class="num">Enjoy</div><div class="lbl">Your reading</div></div>
                             <div class="ix-stat"><div class="num" style="color:var(--ok)">100%</div><div class="lbl">Auto-updated</div></div>
                             <div class="ix-stat"><div class="num" style="color:var(--gold)">6h</div><div class="lbl">Update schedule</div></div>
                         </div>
