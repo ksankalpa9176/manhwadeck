@@ -15,7 +15,6 @@
         rel="stylesheet">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 
-    {{-- Hide the intro before paint if this guest has already seen it this session --}}
     <script>
         (function () {
             try {
@@ -223,7 +222,6 @@
             aspect-ratio: 864 / 1152;
             margin: calc(var(--ph) * -.5) 0 0 calc(var(--ph) * 864 / 1152 / -2);
             transform-style: preserve-3d;
-            transition: transform .25s linear;
         }
 
         .hero img {
@@ -2772,7 +2770,7 @@ body { isolation: isolate; }
         })();
     </script>
 
-    {{-- ── V8 GUEST INTRO JS (exact V8 behavior, first-visit gated) ── --}}
+    {{-- ── V8 GUEST INTRO JS — exact V8 motion (character fixed) ── --}}
     @guest
         <script>
             (function () {
@@ -2783,7 +2781,6 @@ body { isolation: isolate; }
                 const copy = document.getElementById('copy');
                 const bgword = document.getElementById('bgword');
                 const ring = document.getElementById('ring');
-                const hero = document.getElementById('introHero');
                 const dots = document.getElementById('dots');
 
                 const scs = Array.from(copy.querySelectorAll('.sc'));
@@ -2793,8 +2790,7 @@ body { isolation: isolate; }
 
                 const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-                // Exact V8 card positions (desktop). Mobile gets the V8 media-query
-                // anchor/hero resize; the cards keep the same relative offsets.
+                // Exact V8 card positions — fixed around the character.
                 const cardPos = [
                     { x: -240, y: -120, z: 60, ry: -18, delay: 0 },
                     { x:  240, y: -140, z: 30, ry:  18, delay: 0.15 },
@@ -2825,20 +2821,19 @@ body { isolation: isolate; }
                     dotEls.forEach((d, idx) => d.classList.toggle('on', idx === i));
                 }
 
-                // Exact V8 update: hero translate/rotate, ring rotateY, card orbit + fade.
+                // Exact V8 update:
+                //   • Character (#introHero) is NOT moved or rotated.
+                //   • Ring rotates around Y as you scroll.
+                //   • Cards orbit at their fixed 3D offsets and fade in staggered.
+                //   • Scene copy/background words switch across the 5 steps.
                 function update() {
                     const rect = flow.getBoundingClientRect();
-                    const total = flow.offsetHeight - window.innerHeight;
+                    const total = Math.max(1, flow.offsetHeight - window.innerHeight);
                     const scrolled = Math.min(Math.max(-rect.top, 0), total);
                     const progress = total > 0 ? scrolled / total : 0;
 
                     const scene = Math.min(steps - 1, Math.floor(progress * steps));
                     setScene(scene);
-
-                    if (hero) {
-                        hero.style.transform =
-                            `translate3d(0, ${progress * 80}px, ${progress * -140}px) rotateY(${progress * 12}deg)`;
-                    }
 
                     if (ring) {
                         ring.style.transform =
@@ -2853,14 +2848,13 @@ body { isolation: isolate; }
                             `translate3d(${p.x + progress * 40}px, ${p.y}px, ${p.z}px) rotateY(${p.ry}deg) scale(${0.85 + appear * 0.15})`;
                     });
 
-                    // First-visit gate: once the user is past the intro, hide it
-                    // for the rest of the session so a reload skips straight to feed.
+                    // First-visit gate: once past the intro, hide it for the rest of the session.
                     if (progress > 0.92) {
                         try { sessionStorage.setItem('md_intro_seen', '1'); } catch (e) {}
                     }
                 }
 
-                // Sync --ph to real viewport height (mobile chrome).
+                // Keep --ph equal to real viewport height (mobile chrome).
                 function syncPh() {
                     flow.style.setProperty('--ph', window.innerHeight + 'px');
                 }
