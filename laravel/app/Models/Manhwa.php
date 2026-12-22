@@ -12,19 +12,25 @@ class Manhwa extends Model
         'latest_chapter', 'published_at', 'cover_url_source',
         'source', 'site_id', 'added_by_user_id', 'scraper_tracked',
         'scraped_at', 'manual_added_at',
-        'is_safe',
+        'is_safe', 'last_scrape_log_id',
     ];
 
     protected $casts = [
-        'latest_chapter'  => 'float',
-        'published_at'    => 'integer',
-        'scraped_at'      => 'integer',
-        'manual_added_at' => 'integer',
-        'scraper_tracked' => 'boolean',
-        'is_safe'         => 'boolean',
+        'latest_chapter'     => 'float',
+        'published_at'       => 'integer',
+        'scraped_at'         => 'integer',
+        'manual_added_at'    => 'integer',
+        'scraper_tracked'    => 'boolean',
+        'is_safe'            => 'boolean',
+        'last_scrape_log_id' => 'integer',
     ];
 
     public function site() { return $this->belongsTo(Site::class); }
+
+    public function lastScrapeLog()
+    {
+        return $this->belongsTo(ScrapeLog::class, 'last_scrape_log_id');
+    }
 
     public function scopeSafe($query)
     {

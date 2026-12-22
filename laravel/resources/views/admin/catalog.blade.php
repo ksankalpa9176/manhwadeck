@@ -71,7 +71,6 @@
                 linear-gradient(to top, var(--board) 0%, rgba(16, 15, 22, 0) 42%);
         }
 
-        /* ── NAV ── */
         .board-nav {
             position: relative; z-index: 2;
             display: grid; grid-template-columns: auto 1fr auto auto;
@@ -118,7 +117,6 @@
             display: inline-flex; align-items: center; justify-content: center;
         }
 
-        /* ── HEADER + TABS ── */
         .admin-head { padding: 28px 0 20px; position: relative; z-index: 1; }
         .admin-eyebrow { font-family: var(--serif); font-style: italic; font-size: 18px; color: var(--gold); line-height: 1; margin-bottom: 6px; }
         .admin-title { font-family: var(--serif); font-weight: 400; font-size: clamp(32px, 4vw, 48px); line-height: 1; letter-spacing: -0.015em; }
@@ -159,6 +157,18 @@
         .filter-tab.unsafe-tab.active { border-color: rgba(225, 29, 72, 0.5); color: #fda4af; background: rgba(225, 29, 72, 0.14); }
         .filter-tab.safe-tab.active { border-color: rgba(110, 231, 183, 0.5); color: var(--ok); background: rgba(110, 231, 183, 0.12); }
 
+        .run-tab {
+            height: 36px; padding: 0 12px; border-radius: 10px;
+            border: 1px solid var(--line-hi); background: rgba(255, 255, 255, 0.05);
+            color: var(--muted); font-size: 12.5px; font-weight: 600;
+            display: inline-flex; align-items: center; gap: 6px;
+        }
+        .run-tab:hover { background: rgba(255, 255, 255, 0.11); color: var(--text); }
+        .run-tab.active { background: rgba(255, 255, 255, 0.14); color: var(--text); border-color: rgba(255, 255, 255, 0.4); }
+        .run-tab .site-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--ok); }
+        .run-tab .site-dot.err { background: var(--accent-hi); }
+        .run-tab .cnt { font-size: 11px; color: var(--faint); }
+
         .mod-search { display: flex; gap: 8px; margin-left: auto; }
         .mod-search input {
             width: 220px; height: 36px; padding: 0 14px;
@@ -173,7 +183,6 @@
             color: var(--text); font-size: 13px; font-weight: 600; cursor: pointer;
         }
 
-        /* ── FLASH ── */
         .flash {
             position: relative; z-index: 1;
             padding: 12px 16px; border-radius: 14px; margin-bottom: 18px;
@@ -181,7 +190,6 @@
             border: 1px solid rgba(110, 231, 183, 0.35); color: var(--ok);
         }
 
-        /* ── TABLE ── */
         .table-wrap {
             position: relative; z-index: 1; overflow-x: auto;
             border-radius: 20px; border: 1px solid var(--line);
@@ -300,46 +308,44 @@
                 <div class="flash">✓ {{ session('ok') }}</div>
             @endif
 
-            {{-- FILTER 1: Safety --}}
+            {{-- FILTER 1: Safety status --}}
             <p class="mod-section-label">Safety status</p>
             <div class="filter-row">
-                <a href="{{ route('admin.catalog', array_filter(['filter' => 'all', 'site' => $site, 'q' => $q])) }}"
+                <a href="{{ route('admin.catalog', array_filter(['filter' => 'all', 'scrape' => $scrape, 'q' => $q])) }}"
                     class="filter-tab {{ $filter === 'all' ? 'active' : '' }}">
                     All <span class="count">{{ $allCount }}</span>
                 </a>
-                <a href="{{ route('admin.catalog', array_filter(['filter' => 'safe', 'site' => $site, 'q' => $q])) }}"
+                <a href="{{ route('admin.catalog', array_filter(['filter' => 'safe', 'scrape' => $scrape, 'q' => $q])) }}"
                     class="filter-tab safe-tab {{ $filter === 'safe' ? 'active' : '' }}">
                     Safe <span class="count">{{ $safeCount }}</span>
                 </a>
-                <a href="{{ route('admin.catalog', array_filter(['filter' => 'unsafe', 'site' => $site, 'q' => $q])) }}"
+                <a href="{{ route('admin.catalog', array_filter(['filter' => 'unsafe', 'scrape' => $scrape, 'q' => $q])) }}"
                     class="filter-tab unsafe-tab {{ $filter === 'unsafe' ? 'active' : '' }}">
                     Adult / Unsafe <span class="count">{{ $unsafeCount }}</span>
                 </a>
             </div>
 
-            {{-- FILTER 2: Site / scraper source --}}
-            <p class="mod-section-label">Scraper source / cycle</p>
+            {{-- FILTER 2: Scrape cycle (#number) --}}
+            <p class="mod-section-label">Scrape cycle</p>
             <div class="filter-row">
-                <a href="{{ route('admin.catalog', array_filter(['filter' => $filter, 'site' => 'all', 'q' => $q])) }}"
-                    class="filter-tab {{ $site === 'all' ? 'active' : '' }}">
-                    All sources <span class="count">{{ $allCount }}</span>
+                <a href="{{ route('admin.catalog', array_filter(['filter' => $filter, 'scrape' => 'all', 'q' => $q])) }}"
+                    class="filter-tab {{ $scrape === 'all' ? 'active' : '' }}">
+                    All cycles <span class="count">{{ $allCount }}</span>
                 </a>
 
-                @foreach ($sites as $s)
-                    <a href="{{ route('admin.catalog', array_filter(['filter' => $filter, 'site' => $s->id, 'q' => $q])) }}"
-                        class="filter-tab {{ (string)$site === (string)$s->id ? 'active' : '' }}">
-                        {{ $s->name }} <span class="count">{{ $siteCounts[$s->id] ?? 0 }}</span>
+                @foreach ($scrapeRuns as $run)
+                    <a href="{{ route('admin.catalog', array_filter(['filter' => $filter, 'scrape' => $run->id, 'q' => $q])) }}"
+                        class="run-tab {{ (string)$scrape === (string)$run->id ? 'active' : '' }}"
+                        title="{{ $run->site }} · {{ $run->started_ago ?? '' }}">
+                        <span class="site-dot {{ $run->status === 'ok' ? '' : 'err' }}"></span>
+                        #{{ $run->id }} · {{ $run->site }}
+                        <span class="cnt">{{ $run->items_count }}</span>
                     </a>
                 @endforeach
 
-                <a href="{{ route('admin.catalog', array_filter(['filter' => $filter, 'site' => 'manual', 'q' => $q])) }}"
-                    class="filter-tab {{ $site === 'manual' ? 'active' : '' }}">
-                    Manual <span class="count">{{ $manualCount }}</span>
-                </a>
-
                 <form method="get" action="{{ route('admin.catalog') }}" class="mod-search">
                     <input type="hidden" name="filter" value="{{ $filter }}">
-                    <input type="hidden" name="site" value="{{ $site }}">
+                    <input type="hidden" name="scrape" value="{{ $scrape }}">
                     <input type="search" name="q" value="{{ $q }}" placeholder="Search titles...">
                     <button type="submit">Search</button>
                 </form>
@@ -352,7 +358,8 @@
                             <th style="width:60px;">Cover</th>
                             <th>Title</th>
                             <th>Latest Ch.</th>
-                            <th>Source / Site</th>
+                            <th>Scrape #</th>
+                            <th>Source</th>
                             <th>Status</th>
                             <th style="width:150px;">Action</th>
                         </tr>
@@ -377,10 +384,17 @@
                                     @endif
                                 </td>
                                 <td>
+                                    @if ($m->last_scrape_log_id)
+                                        <span class="pill">#{{ $m->last_scrape_log_id }}</span>
+                                    @else
+                                        <span class="faint">—</span>
+                                    @endif
+                                </td>
+                                <td>
                                     @if ($m->site)
                                         <span class="pill gold">{{ $m->site->name }}</span>
                                     @else
-                                        <span class="pill">{{ $m->source ?? 'unknown' }}</span>
+                                        <span class="pill">{{ $m->source ?? 'manual' }}</span>
                                     @endif
                                 </td>
                                 <td>
@@ -401,8 +415,8 @@
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="6" class="muted" style="text-align:center; padding:36px;">
-                                    No titles found for this source/filter.
+                                <td colspan="7" class="muted" style="text-align:center; padding:36px;">
+                                    No titles found for this cycle/filter.
                                 </td>
                             </tr>
                         @endforelse
@@ -411,7 +425,7 @@
             </div>
 
             <div class="pagination-wrap">
-                {{ $manhwas->withQueryString()->links() }}
+                {{ $manhwas->withQueryString()->links('vendor.manhwa') }}
             </div>
 
         </div>

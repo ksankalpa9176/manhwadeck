@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\Manhwa;
+use App\Models\ScrapeLog;
 use App\Models\Site;
 use Illuminate\Support\Facades\DB;
 
@@ -15,7 +16,7 @@ class ScraperImporter
      *   1. Updates its site-specific table (from `sites.table_name`)
      *   2. Upserts into the unified manhwa_catalog
      */
-    public function import(string $jsonPath, Site $site): array
+    public function import(string $jsonPath, Site $site, ?ScrapeLog $log = null): array
     {
         if (!file_exists($jsonPath)) {
             return ['error' => "missing file: $jsonPath"];
@@ -28,7 +29,7 @@ class ScraperImporter
         $inserted = $updated = $skipped = $chapterChanges = 0;
         $now = now()->timestamp;
 
-        DB::transaction(function () use ($rows, $table, $site, $now, &$inserted, &$updated, &$skipped, &$chapterChanges) {
+        DB::transaction(function () use ($rows, $table, $site, $now, $log, &$inserted, &$updated, &$skipped, &$chapterChanges) {
             foreach ($rows as $r) {
                 if (empty($r['slug']) || empty($r['title']) || empty($r['published_at'])) continue;
 
@@ -62,7 +63,7 @@ class ScraperImporter
                 }
 
                 // 2) Unified catalog
-                $created = $this->upsertCatalog($r, $site, $now);
+                $created = $this->upsertCatalog($r, $site, $now, $log);
                 if ($created) $inserted++; // rough — also counts toward catalog insert
             }
         });
@@ -76,7 +77,7 @@ class ScraperImporter
         ];
     }
 
-    private function upsertCatalog(array $r, Site $site, int $now): bool
+    private function upsertCatalog(array $r, Site $site, int $now, ?ScrapeLog $log = null): bool
     {
         $seriesKey = $r['series_key'] ?? null;
         $slug      = $r['slug'];
@@ -86,21 +87,26 @@ class ScraperImporter
         if (!$existing) $existing = Manhwa::where('slug', $slug)->first();
 
         $payload = [
-            'title'            => $r['title'],
-            'series_url'       => $r['series_url'] ?? '',
-            'latest_chapter'   => isset($r['latest_chapter']) ? (float) $r['latest_chapter'] : null,
-            'published_at'     => (int) $r['published_at'],
-            'cover_url_source' => $r['cover_url'] ?? null,
-            'site_id'          => $site->id,
-            'scraper_tracked'  => true,
-            'scraped_at'       => $now,
+            'title'              => $r['title'],
+            'series_url'         => $r['series_url'] ?? '',
+            'latest_chapter'     => isset($r['latest_chapter']) ? (float) $r['latest_chapter'] : null,
+            'published_at'       => (int) $r['published_at'],
+            'cover_url_source'   => $r['cover_url'] ?? null,
+            'site_id'            => $site->id,
+            'scraper_tracked'    => true,
+            'scraped_at'         => $now,
+            'last_scrape_log_id' => $log?->id,
         ];
 
         if ($existing) {
             if ($existing->published_at === null || (int) $r['published_at'] > (int) $existing->published_at) {
                 $existing->update($payload + ['source' => 'scraped']);
             } else {
-                $existing->update(['scraper_tracked' => true, 'scraped_at' => $now]);
+                $existing->update([
+                    'scraper_tracked'    => true,
+                    'scraped_at'         => $now,
+                    'last_scrape_log_id' => $log?->id,
+                ]);
             }
             return false;
         }

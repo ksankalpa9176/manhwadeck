@@ -29,6 +29,10 @@ class ScraperRunner
             'finished_at' => $startedAt,
         ]);
 
+        // Save early so we have a real $log->id to tag imported Manhwa rows
+        // with last_scrape_log_id (scrape cycle #number).
+        $log->save();
+
         if (!is_dir($dir)) {
             $log->error = "Scraper dir not found: $dir";
             $log->finished_at = now()->timestamp;
@@ -54,7 +58,8 @@ class ScraperRunner
             return $log;
         }
 
-        $import = $this->importer->import($output, $site);
+        // Pass the saved log so the importer can tag rows with last_scrape_log_id.
+        $import = $this->importer->import($output, $site, $log);
 
         if (isset($import['error'])) {
             $log->error = $import['error'];
