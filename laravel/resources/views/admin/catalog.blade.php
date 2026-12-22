@@ -880,9 +880,10 @@
                 </table>
             </div>
 
-            <div class="pagination-wrap">
-            {{ $manhwas->withQueryString()->links() }}
-        </div>
+            <div class="default-pagination">
+                {{ $manhwas->withQueryString()->links() }}
+            </div>
+
         </div>
     </section>
 </body>
