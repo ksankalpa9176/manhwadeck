@@ -33,16 +33,9 @@
             --ease: cubic-bezier(0.22, 1, 0.36, 1);
         }
 
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
 
-        html {
-            scroll-behavior: smooth;
-            -webkit-text-size-adjust: 100%;
-        }
+        html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
 
         body {
             background:
@@ -1603,7 +1596,6 @@
 html { scroll-padding-top: 24px; }
 body { isolation: isolate; }
 
-/* A quiet scroll-progress indicator, not a loading bar. */
 #md-scroll-progress {
     position: fixed;
     inset: 0 auto auto 0;
@@ -1618,7 +1610,6 @@ body { isolation: isolate; }
     will-change: transform;
 }
 
-/* Feed board gets a little depth without turning into a floating dashboard. */
 .hero-board {
     transform: translateZ(0);
     transition: border-color .5s ease, box-shadow .7s var(--motion-ease);
@@ -1642,7 +1633,6 @@ body { isolation: isolate; }
 .board-nav, .hero-grid { z-index: 2; }
 .ghost { will-change: transform, opacity; }
 
-/* A more physical cover stack: subtle idle movement + crisp state changes. */
 .scene {
     transform: rotateX(var(--rx, 5deg)) rotateY(var(--ry, -18deg)) translateZ(0);
     transform-origin: 50% 55%;
@@ -1675,7 +1665,6 @@ body { isolation: isolate; }
     to { opacity: 1; transform: none; }
 }
 
-/* Hero copy and cover switch as one composed scene. */
 .slide.is-on {
     animation: md-copy-in .72s var(--motion-ease) both;
 }
@@ -1694,7 +1683,6 @@ body { isolation: isolate; }
     }
 }
 
-/* Scroll reveal: activated only after the observer is ready. */
 .md-motion-ready [data-reveal] {
     opacity: 0;
     transform: translate3d(0, 24px, 0);
@@ -1724,7 +1712,6 @@ body { isolation: isolate; }
     transform: none;
 }
 
-/* Poster response is restrained and springy rather than a large generic zoom. */
 .poster {
     transform-origin: 50% 65%;
     will-change: transform;
@@ -1743,7 +1730,6 @@ body { isolation: isolate; }
     transform: scale(.88);
 }
 
-/* Section headings get a short underline sweep on reveal. */
 .section-bar::after {
     transform: scaleX(.35);
     transform-origin: left center;
@@ -1751,7 +1737,6 @@ body { isolation: isolate; }
 }
 .section-bar.is-revealed::after { transform: scaleX(1); }
 
-/* Modals and toast use the same motion language. */
 .progress-modal.is-open { animation: md-overlay-in .22s ease both; }
 .progress-modal-card {
     animation: md-modal-in .48s var(--motion-ease) both;
@@ -1769,7 +1754,6 @@ body { isolation: isolate; }
     to { opacity: 1; transform: translate(-50%, 0) scale(1); }
 }
 
-/* Mobile: keep movement smaller and avoid scroll-jank. */
 @media (max-width: 760px) {
     .hero-stage.is-floating .scene { animation-duration: 8s; }
     .md-motion-ready [data-reveal] { transform: translate3d(0,16px,0); filter: none; }
@@ -1801,7 +1785,6 @@ body { isolation: isolate; }
 
     {{-- ══════════════════════════════════════════════════════════════
          V8 GUEST INTRO — only guests see this. Logged-in users skip.
-         Character image: public/images/intro-character.webp
          ══════════════════════════════════════════════════════════════ --}}
     @guest
         @php
@@ -2779,7 +2762,7 @@ body { isolation: isolate; }
         })();
     </script>
 
-    {{-- ── V8 GUEST INTRO JS ── --}}
+    {{-- ── V8 GUEST INTRO JS (completed) ── --}}
     @guest
         <script>
             (function () {
@@ -2797,43 +2780,91 @@ body { isolation: isolate; }
                 const fcs = Array.from(ring.querySelectorAll('.fc'));
                 const steps = 5;
 
-                // Create dots
+                const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+                const isMobile = () => window.innerWidth <= 860;
+
+                // Create intro step dots
                 for (let i = 0; i < steps; i++) {
                     const b = document.createElement('button');
                     b.className = 'dot' + (i === 0 ? ' on' : '');
                     b.type = 'button';
                     b.setAttribute('aria-label', 'Intro step ' + (i + 1));
                     b.addEventListener('click', () => {
-                        const target = flow.offsetTop + (flow.offsetHeight - window.innerHeight) * (i / (steps - 1));
+                        const total = flow.offsetHeight - window.innerHeight;
+                        const target = flow.offsetTop + total * (i / (steps - 1));
                         window.scrollTo({ top: target, behavior: 'smooth' });
                     });
                     dots.appendChild(b);
                 }
                 const dotEls = Array.from(dots.querySelectorAll('.dot'));
 
-                // Orbiting card positions around the character
-                const cardPos = [
-                    { x: -240, y: -120, z: 60,  ry: -18, delay: 0 },
-                    { x:  240, y: -140, z: 30,  ry:  18, delay: 0.15 },
-                    { x: -210, y:  140, z: 80,  ry: -10, delay: 0.3 },
-                    { x:  230, y:  150, z: 50,  ry:  12, delay: 0.45 },
-                ];
+                // Orbit layout for the four floating cards around the character.
+                // Values scale down on mobile so cards stay inside the viewport.
+                function getCardPositions() {
+                    if (isMobile()) {
+                        return [
+                            { x: -110, y: -60, z: 40, ry: -14, delay: 0.0 },
+                            { x:  110, y: -70, z: 20, ry:  14, delay: 0.15 },
+                            { x: -100, y:  80, z: 50, ry:  -8, delay: 0.30 },
+                            { x:  105, y:  85, z: 30, ry:  10, delay: 0.45 },
+                        ];
+                    }
+                    return [
+                        { x: -240, y: -120, z: 60, ry: -18, delay: 0.0 },
+                        { x:  240, y: -140, z: 30, ry:  18, delay: 0.15 },
+                        { x: -210, y:  140, z: 80, ry: -10, delay: 0.30 },
+                        { x:  230, y:  150, z: 50, ry:  12, delay: 0.45 },
+                    ];
+                }
+
+                let cardPos = getCardPositions();
 
                 function setScene(i) {
+                    if (stageEl.dataset.scene === String(i)) return;
                     stageEl.dataset.scene = String(i);
                     scs.forEach((el) => el.classList.toggle('on', parseInt(el.dataset.sc, 10) === i));
                     bgSpans.forEach((el) => el.classList.toggle('on', parseInt(el.dataset.bg, 10) === i));
                     dotEls.forEach((d, idx) => d.classList.toggle('on', idx === i));
                 }
 
+                // Position the orbiting cards immediately (so they don't stack at origin
+                // before the first scroll frame) and on every update.
+                function layoutCards(progress) {
+                    fcs.forEach((fc, idx) => {
+                        const p = cardPos[idx % cardPos.length];
+                        const appear = Math.min(1, Math.max(0, 0.35 + progress * 2 - p.delay));
+                        fc.style.opacity = String(appear);
+                        fc.style.transform =
+                            `translate3d(${p.x + progress * 40}px, ${p.y}px, ${p.z}px) ` +
+                            `rotateY(${p.ry}deg) scale(${0.85 + appear * 0.15})`;
+                    });
+                }
+
+                // Use a proper viewport height unit for --ph so mobile browser chrome
+                // doesn't break the sticky stage.
+                function syncPh() {
+                    const vh = window.innerHeight;
+                    flow.style.setProperty('--ph', vh + 'px');
+                }
+
+                let rafPending = false;
+                function onScroll() {
+                    if (rafPending) return;
+                    rafPending = true;
+                    requestAnimationFrame(() => {
+                        rafPending = false;
+                        update();
+                    });
+                }
+
                 function update() {
                     const rect = flow.getBoundingClientRect();
-                    const total = flow.offsetHeight - window.innerHeight;
+                    const total = Math.max(1, flow.offsetHeight - window.innerHeight);
                     const scrolled = Math.min(Math.max(-rect.top, 0), total);
                     const progress = total > 0 ? scrolled / total : 0;
 
-                    const stage = Math.min(steps - 1, Math.floor(progress * steps));
-                    setScene(stage);
+                    const sceneIdx = Math.min(steps - 1, Math.floor(progress * steps));
+                    setScene(sceneIdx);
 
                     if (hero) {
                         hero.style.transform =
@@ -2845,116 +2876,55 @@ body { isolation: isolate; }
                             `translateY(calc(var(--ph) * .15)) rotateX(-12deg) rotateY(${progress * 40}deg)`;
                     }
 
-                    fcs.forEach((fc, idx) => {
-                        const p = cardPos[idx % cardPos.length];
-                        const appear = Math.min(1, Math.max(0, 0.35 + progress * 2 - p.delay));
-                        fc.style.opacity = String(appear);
-                        fc.style.transform =
-                            `translate3d(${p.x + progress * 40}px, ${p.y}px, ${p.z}px) rotateY(${p.ry}deg) scale(${0.85 + appear * 0.15})`;
+                    layoutCards(progress);
+                }
+
+                // Initial state
+                syncPh();
+                layoutCards(0);
+                update();
+
+                window.addEventListener('scroll', onScroll, { passive: true });
+                window.addEventListener('resize', () => {
+                    syncPh();
+                    cardPos = getCardPositions();
+                    update();
+                });
+                window.addEventListener('orientationchange', () => {
+                    setTimeout(() => { syncPh(); cardPos = getCardPositions(); update(); }, 120);
+                });
+
+                // Keyboard support: Up/Down advance the intro when it's in view.
+                document.addEventListener('keydown', (e) => {
+                    if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+                    const rect = flow.getBoundingClientRect();
+                    const inView = rect.top < window.innerHeight && rect.bottom > 0;
+                    if (!inView) return;
+                    e.preventDefault();
+                    const total = flow.offsetHeight - window.innerHeight;
+                    const target = flow.offsetTop + total * (e.key === 'ArrowDown' ? 1 : -1);
+                    window.scrollTo({ top: target, behavior: 'smooth' });
+                });
+
+                // Skip link: jump past the intro.
+                const skip = flow.querySelector('.skip-link');
+                if (skip) {
+                    skip.addEventListener('click', (e) => {
+                        e.preventDefault();
+                        const anchor = document.getElementById('feedAnchor');
+                        if (anchor) anchor.scrollIntoView({ behavior: 'smooth' });
                     });
                 }
 
-                window.addEventListener('scroll', () => requestAnimationFrame(update), { passive: true });
-                window.addEventListener('resize', update);
-                update();
+                // Reduced motion: just keep the first scene visible, no transforms.
+                if (reduce) {
+                    scs.forEach((el, idx) => el.classList.toggle('on', idx === 0));
+                    bgSpans.forEach((el, idx) => el.classList.toggle('on', idx === 0));
+                    dotEls.forEach((d, idx) => d.classList.toggle('on', idx === 0));
+                }
             })();
         </script>
     @endguest
 
-
-<script id="manhwadeck-motion-v2-js">
-(function () {
-    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
-    const board = document.getElementById('heroBoard');
-    const stage = document.getElementById('stage');
-
-    // Progress line follows the document, not the intro's internal scroll timeline.
-    const progress = document.createElement('div');
-    progress.id = 'md-scroll-progress';
-    progress.setAttribute('aria-hidden', 'true');
-    document.body.appendChild(progress);
-
-    let scrollTicking = false;
-    function updateScrollProgress() {
-        const max = document.documentElement.scrollHeight - window.innerHeight;
-        const value = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
-        progress.style.transform = `scaleX(${value})`;
-        scrollTicking = false;
-    }
-    window.addEventListener('scroll', () => {
-        if (!scrollTicking) {
-            scrollTicking = true;
-            requestAnimationFrame(updateScrollProgress);
-        }
-    }, { passive: true });
-    window.addEventListener('resize', updateScrollProgress, { passive: true });
-    updateScrollProgress();
-
-    // Reveal content in small groups, with staggered timing.
-    const revealTargets = [
-        ...document.querySelectorAll('.section-bar, .rank-row, .grid .card, .empty-state, .default-pagination')
-    ];
-    revealTargets.forEach((el, index) => {
-        const kind = el.matches('.card') ? 'card' : el.matches('.rank-row') ? 'rank' : 'block';
-        el.dataset.reveal = kind;
-        el.style.setProperty('--reveal-delay', `${Math.min(index % 6, 5) * 55}ms`);
-    });
-
-    if (!reduceMotion && 'IntersectionObserver' in window) {
-        document.documentElement.classList.add('md-motion-ready');
-        const observer = new IntersectionObserver((entries) => {
-            entries.forEach((entry) => {
-                if (!entry.isIntersecting) return;
-                entry.target.classList.add('is-revealed');
-                observer.unobserve(entry.target);
-            });
-        }, {
-            threshold: 0.08,
-            rootMargin: '0px 0px -45px 0px'
-        });
-        revealTargets.forEach((el) => observer.observe(el));
-    } else {
-        revealTargets.forEach((el) => el.classList.add('is-revealed'));
-    }
-
-    // Gentle idle float for the 3D book. Pause it when the board is off-screen.
-    if (stage && !reduceMotion && 'IntersectionObserver' in window) {
-        const floatObserver = new IntersectionObserver(([entry]) => {
-            stage.classList.toggle('is-floating', entry.isIntersecting);
-        }, { threshold: 0.15 });
-        floatObserver.observe(stage);
-    }
-
-    // Pointer light adds depth to the board and follows the existing 3D tilt.
-    if (board && finePointer && !reduceMotion) {
-        let pointerFrame = 0;
-        board.addEventListener('pointermove', (event) => {
-            if (event.pointerType !== 'mouse') return;
-            if (pointerFrame) cancelAnimationFrame(pointerFrame);
-            pointerFrame = requestAnimationFrame(() => {
-                const rect = board.getBoundingClientRect();
-                const x = ((event.clientX - rect.left) / rect.width) * 100;
-                const y = ((event.clientY - rect.top) / rect.height) * 100;
-                board.style.setProperty('--pointer-x', `${x}%`);
-                board.style.setProperty('--pointer-y', `${y}%`);
-                pointerFrame = 0;
-            });
-        });
-        board.addEventListener('pointerleave', () => {
-            board.style.setProperty('--pointer-x', '50%');
-            board.style.setProperty('--pointer-y', '35%');
-        });
-    }
-
-    // Pause non-essential transitions while the tab is hidden.
-    document.addEventListener('visibilitychange', () => {
-        if (!stage) return;
-        stage.style.setProperty('--motion-paused', document.hidden ? '1' : '0');
-    });
-})();
-</script>
-
 </body>
-
 </html>
