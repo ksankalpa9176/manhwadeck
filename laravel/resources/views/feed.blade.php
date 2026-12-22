@@ -1579,9 +1579,9 @@ body { isolation: isolate; }
                         <p class="ix-sub">Reading list · progress · favorites — all in one place.</p>
                     </div>
                     <div class="ix-sc">
-                        <p class="ix-eyebrow">Automated</p>
-                        <h2>New chapters, automatically.</h2>
-                        <p class="ix-sub">A Python scraper runs on GitHub Actions and posts updates to a protected API.</p>
+                        <p class="ix-eyebrow">Always current</p>
+                        <h2>Updates land on your list, not in your head.</h2>
+                        <p class="ix-sub">Uptodate chapters — just open your deck and pick up where you stopped.</p>
                     </div>
                     <div class="ix-sc">
                         <p class="ix-eyebrow">Ready when you are</p>
