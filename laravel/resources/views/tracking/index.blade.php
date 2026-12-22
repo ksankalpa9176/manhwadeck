@@ -1033,6 +1033,31 @@
             background: var(--accent-hi);
         }
 
+        /* ══════════════════════════════════════════
+           UNSAFE / ADULT BLUR (still trackable)
+           ══════════════════════════════════════════ */
+        .card.is-unsafe .cover img {
+            filter: blur(12px) saturate(0.6);
+            transform: scale(1.05);
+        }
+
+        .card.is-unsafe .poster::after {
+            content: "18+";
+            position: absolute;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: var(--serif);
+            font-size: 28px;
+            font-weight: 700;
+            color: #fda4af;
+            background: rgba(10, 9, 14, 0.58);
+            border-radius: 14px;
+            z-index: 4;
+            pointer-events: none;
+        }
+
         @container board (max-width: 640px) {
             .board {
                 padding: 0 16px 28px;
@@ -1066,10 +1091,7 @@
         }
 
         @media (prefers-reduced-motion: reduce) {
-
-            *,
-            *::before,
-            *::after {
+            *, *::before, *::after {
                 animation: none !important;
                 transition-duration: 0.01ms !important;
             }
@@ -1192,9 +1214,10 @@
                         $readCh = (float) ($t->last_read_chapter ?? 0);
                         $percent = $latestCh > 0 ? min(100, round(($readCh / $latestCh) * 100)) : 0;
                         $behind = $t->chapters_behind ?? max(0, (int) floor($latestCh - $readCh));
+                        $isUnsafe = $m && !($m->is_safe ?? true);
                     @endphp
 
-                    <article class="card">
+                    <article class="card {{ $isUnsafe ? 'is-unsafe' : '' }}">
                         <div class="poster">
                             <a href="{{ $m && $m->series_url ? route('tracking.open', $m) : '#' }}" target="_blank"
                                 rel="noopener" class="cover" tabindex="-1" aria-hidden="true">

@@ -1006,6 +1006,7 @@
             flex-shrink: 0;
             border: 1px solid rgba(255, 255, 255, 0.2);
             box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
+            position: relative;
         }
 
         .rank-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
@@ -1325,6 +1326,41 @@
             padding: 0 2px;
         }
 
+        /* ══════════════════════════════════════════
+           UNSAFE / ADULT BLUR (still trackable)
+           ══════════════════════════════════════════ */
+        .card.is-unsafe .cover img,
+        .rank-row.is-unsafe .rank-thumb img,
+        .mitem.is-unsafe .mini-thumb img,
+        .layers>[data-i].is-unsafe img {
+            filter: blur(12px) saturate(0.6);
+            transform: scale(1.05);
+        }
+
+        .card.is-unsafe .poster::after,
+        .rank-row.is-unsafe .rank-thumb::after,
+        .mitem.is-unsafe .mini-thumb::after,
+        .layers>[data-i].is-unsafe::before {
+            content: "18+";
+            position: absolute;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: var(--serif);
+            font-size: 26px;
+            font-weight: 700;
+            color: #fda4af;
+            background: rgba(10, 9, 14, 0.58);
+            border-radius: 14px;
+            z-index: 4;
+            pointer-events: none;
+        }
+
+        .mitem.is-unsafe .mini-thumb { position: relative; }
+        .mitem.is-unsafe .mini-thumb::after { font-size: 13px; border-radius: 10px; }
+        .layers>[data-i].is-unsafe::before { font-size: 34px; border-radius: 21px; z-index: 3; }
+
         @media (min-width: 700px) {
             .container { padding: 0 24px; }
             .hero-shell { padding: 0 20px; margin-top: 18px; }
@@ -1539,8 +1575,6 @@ body { isolation: isolate; }
          ══════════════════════════════════════════════════════════════ --}}
     @guest
         @php
-            // Hard-coded for now. Later you can build this from $newTitles (cover_url, title, latest_chapter).
-            // 'prog' and the missing chapter numbers are demo values for the "your library" step.
             $ixCards = [
                 ['img' => 'https://arenascan.com/wp-content/uploads/2025/06/Becoming-The-Villains-Family.jpg', 'title' => 'Becoming The Villain’s Family', 'ch' => 189, 'prog' => 100, 'new' => true, 'c1' => '#1b1f3a', 'c2' => '#e11d48'],
                 ['img' => 'https://arenascan.com/wp-content/uploads/2025/07/750146c1-09f7-437e-9f25-079b7c3deab4.jpg', 'title' => 'Another Typical Fantasy Romance', 'ch' => null, 'prog' => 62, 'new' => false, 'c1' => '#0f766e', 'c2' => '#1e1b4b'],
@@ -1605,7 +1639,7 @@ body { isolation: isolate; }
                         <div class="ix-hero">
                             <img src="{{ asset('images/character.webp') }}"
                                  alt="Manhwa character with glowing blue eyes, surrounded by floating dark cards"
-                                 onerror="this.style.opacity='0';console.warn('Intro character not found: public/images/intro-character.webp')">
+                                 onerror="this.style.opacity='0';console.warn('Intro character not found: public/images/character.webp')">
                         </div>
                         <div class="ix-ring" id="ixRing">
                             @foreach ($ixCards as $c)
@@ -1816,7 +1850,7 @@ body { isolation: isolate; }
                                             @php
                                                 $isHeroTracked = isset($heroTrackMap[$m->id]);
                                             @endphp
-                                            <div class="{{ $i === 0 ? 'is-on' : '' }}" data-i="{{ $i }}"
+                                            <div class="{{ $i === 0 ? 'is-on' : '' }} {{ !($m->is_safe ?? true) ? 'is-unsafe' : '' }}" data-i="{{ $i }}"
                                                 @if ($i > 0) inert @endif>
                                                 @if ($m->cover_url)
                                                     <img src="{{ $m->cover_url }}" alt=""
@@ -1900,7 +1934,7 @@ body { isolation: isolate; }
                                                     $on = $i === $slot;
                                                     $isHeroTracked = isset($heroTrackMap[$m->id]);
                                                 @endphp
-                                                <div class="mitem {{ $on ? 'is-on' : '' }}"
+                                                <div class="mitem {{ $on ? 'is-on' : '' }} {{ !($m->is_safe ?? true) ? 'is-unsafe' : '' }}"
                                                     data-i="{{ $i }}"
                                                     @if (!$on) inert @endif>
                                                     <div class="mini-thumb">
@@ -2005,7 +2039,7 @@ body { isolation: isolate; }
                         @php
                             $trackingRow = $userTrackingMap[$m->id] ?? null;
                         @endphp
-                        <div class="rank-row glass">
+                        <div class="rank-row glass {{ !($m->is_safe ?? true) ? 'is-unsafe' : '' }}">
                             <div class="rank-num" aria-hidden="true">{{ $idx + 1 }}</div>
 
                             <a href="{{ $m->series_url ?: '#' }}" target="_blank" rel="noopener" class="rank-thumb"
@@ -2094,7 +2128,7 @@ body { isolation: isolate; }
                         $trackingRow = $userTrackingMap[$m->id] ?? null;
                     @endphp
 
-                    <article class="card">
+                    <article class="card {{ !($m->is_safe ?? true) ? 'is-unsafe' : '' }}">
                         <div class="poster">
                             <a href="{{ $m->series_url ?: '#' }}" target="_blank" rel="noopener" class="cover"
                                 tabindex="-1" aria-hidden="true">
@@ -2561,57 +2595,77 @@ body { isolation: isolate; }
                     stage.dataset.scene = i;
                     scs.forEach(function (e, k) { e.classList.toggle('on', k === i); });
                     words.forEach(function (e, k) { e.classList.toggle('on', k === i); });
-                    dots.forEach(function (e, k) {
-                        e.classList.toggle('on', k === i);
-                        if (k === i) e.setAttribute('aria-current', 'step'); else e.removeAttribute('aria-current');
-                    });
-                    MINI[i].forEach(function (m, k) {
-                        var c = mcs[k]; if (!c) return;
-                        c.classList.add('swap');
-                        c.querySelector('h3').textContent = m[0];
-                        c.querySelector('p').textContent = m[1];
-                        var pr = c.querySelector('.ix-pr');
-                        pr.style.display = m[2] == null ? 'none' : 'block';
-                        if (m[2] != null) pr.firstElementChild.style.width = m[2] + '%';
-                        setTimeout(function () { c.classList.remove('swap'); }, 30 + k * 90);
+                    dots.forEach(function (e, k) { e.classList.toggle('on', k === i); });
+                    mcs.forEach(function (mc, k) {
+                        var m = MINI[i] && MINI[i][k];
+                        if (!m) return;
+                        mc.querySelector('h3').textContent = m[0];
+                        mc.querySelector('p').textContent = m[1];
+                        var pr = mc.querySelector('.ix-pr');
+                        var bar = mc.querySelector('.ix-pr s');
+                        if (m[2] != null) {
+                            pr.style.display = 'block';
+                            bar.style.width = m[2] + '%';
+                        } else {
+                            pr.style.display = 'none';
+                        }
+                        mc.classList.add('swap');
+                        setTimeout(function () { mc.classList.remove('swap'); }, 300);
                     });
                 }
 
-                function frame() {
-                    var p = clamp(-flow.getBoundingClientRect().top / Math.max(1, flow.offsetHeight - window.innerHeight));
-                    setScene(Math.min(SC - 1, Math.floor(p * SC)));
+                function update() {
+                    var rect = flow.getBoundingClientRect();
+                    var total = flow.offsetHeight - window.innerHeight;
+                    var scrolled = Math.min(Math.max(-rect.top, 0), total);
+                    var p = total > 0 ? scrolled / total : 0;
+
+                    var scene = Math.min(SC - 1, Math.floor(p * SC));
+                    setScene(scene);
+
+                    var face = Math.min(N - 1, Math.floor(p * N));
                     cards.forEach(function (c, i) {
-                        var t = clamp((p - (.04 + i * (.45 / N))) / .17), e = 1 - Math.pow(1 - t, 3);   /* pop-up from the bottom */
-                        var ang = i * 360 / N + p * 340, depth = Math.cos(ang * Math.PI / 180);          /* orbit; depth 1 = in front of the character */
+                        var on = i === face;
+                        c.face.style.opacity = on ? '1' : '0';
+                        c.el.style.opacity = (0.4 + 0.6 * smooth(Math.min(1, p * 3))) + '';
+                        var ang = (i / N) * Math.PI * 2 + p * Math.PI * 2;
+                        var x = Math.sin(ang) * R;
+                        var z = Math.cos(ang) * R - R * 0.5;
+                        var sc = 0.75 + 0.25 * ((z / R) + 1) / 2;
                         c.el.style.transform =
-                            'translateY(' + ((1 - e) * window.innerHeight * 1.05 + yOff[i % yOff.length]).toFixed(1) + 'px) ' +
-                            'rotateY(' + ang.toFixed(1) + 'deg) translateZ(' + R + 'px) ' +
-                            'rotateY(' + (-ang + (1 - e) * 600).toFixed(1) + 'deg) ' +
-                            'rotateZ(' + ((i % 2 ? 7 : -7) * depth).toFixed(1) + 'deg) scale(' + (1 + depth * .1).toFixed(3) + ')';
-                        c.el.style.opacity = (e * (.55 + .45 * (depth + 1) / 2)).toFixed(2);
-                        c.face.style.opacity = smooth((e - .55) / .35).toFixed(2);                        /* cover fades in once the card stops spinning */
+                            'translate3d(' + x.toFixed(1) + 'px,' + yOff[i % yOff.length] + 'px,' + z.toFixed(1) + 'px)' +
+                            ' rotateY(' + (-ang * 180 / Math.PI * 0.25).toFixed(1) + 'deg)' +
+                            ' scale(' + sc.toFixed(3) + ')';
                     });
-                    /* first visit only: once the intro has been scrolled through, skip it for the rest of the session */
-                    if (p > .92) { try { sessionStorage.setItem('md_intro_seen', '1'); } catch (err) {} }
                 }
 
-                var pending = false;
-                window.addEventListener('scroll', function () {
-                    if (pending) return; pending = true;
-                    requestAnimationFrame(function () { pending = false; frame(); });
-                }, { passive: true });
-                window.addEventListener('resize', function () { syncPh(); size(); frame(); });
-                window.addEventListener('orientationchange', function () { setTimeout(function () { syncPh(); size(); frame(); }, 120); });
+                var raf = null;
+                function onScroll() {
+                    if (raf) return;
+                    raf = requestAnimationFrame(function () {
+                        raf = null;
+                        update();
+                    });
+                }
 
-                var skip = flow.querySelector('.ix-skip');
-                if (skip) skip.addEventListener('click', function (e) {
-                    e.preventDefault();
-                    try { sessionStorage.setItem('md_intro_seen', '1'); } catch (err) {}
-                    var a = document.getElementById('feedAnchor');
-                    if (a) a.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' });
-                });
+                size(); syncPh(); update();
+                window.addEventListener('scroll', onScroll, { passive: true });
+                window.addEventListener('resize', function () { size(); syncPh(); update(); });
 
-                syncPh(); size(); frame();
+                setTimeout(function () {
+                    var skip = flow.querySelector('.ix-skip');
+                    if (!skip) return;
+                    skip.addEventListener('click', function () {
+                        window.scrollTo({ top: flow.offsetHeight - window.innerHeight + 10, behavior: 'smooth' });
+                    });
+                }, 0);
+
+                if (reduce) {
+                    cards.forEach(function (c) { c.face.style.opacity = '1'; c.el.style.opacity = '1'; });
+                }
+
+                flow.addEventListener('scroll', function () {}, { passive: true });
+                document.documentElement.classList.add('md-motion-ready');
             })();
         </script>
     @endguest
