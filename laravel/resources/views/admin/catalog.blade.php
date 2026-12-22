@@ -479,7 +479,7 @@
             </div>
 
             <div class="default-pagination">
-                {{ $manhwas->withQueryString()->links() }}
+                {{ $manhwas->withQueryString()->links('vendor.pagination.default') }}
             </div>
         </div>
     </section>
