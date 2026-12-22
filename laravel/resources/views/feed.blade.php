@@ -1588,6 +1588,213 @@
             *, *::before, *::after { animation: none !important; transition-duration: 0.01ms !important; }
         }
     </style>
+
+<style id="manhwadeck-motion-v2">
+/* =========================================================
+   MANHWADECK FEED MOTION — V2
+   Progressive enhancement: content remains visible without JS.
+   ========================================================= */
+:root {
+    --motion-fast: 180ms;
+    --motion-base: 420ms;
+    --motion-slow: 760ms;
+    --motion-ease: cubic-bezier(.22, 1, .36, 1);
+}
+html { scroll-padding-top: 24px; }
+body { isolation: isolate; }
+
+/* A quiet scroll-progress indicator, not a loading bar. */
+#md-scroll-progress {
+    position: fixed;
+    inset: 0 auto auto 0;
+    width: 100%;
+    height: 2px;
+    z-index: 999;
+    pointer-events: none;
+    transform: scaleX(0);
+    transform-origin: left center;
+    background: linear-gradient(90deg, var(--accent), var(--gold));
+    box-shadow: 0 0 14px rgba(225,29,72,.35);
+    will-change: transform;
+}
+
+/* Feed board gets a little depth without turning into a floating dashboard. */
+.hero-board {
+    transform: translateZ(0);
+    transition: border-color .5s ease, box-shadow .7s var(--motion-ease);
+}
+.hero-board::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    opacity: 0;
+    background: radial-gradient(
+        620px circle at var(--pointer-x, 50%) var(--pointer-y, 35%),
+        rgba(255,255,255,.075), transparent 58%
+    );
+    transition: opacity .45s ease;
+}
+@media (hover:hover) and (pointer:fine) {
+    .hero-board:hover::after { opacity: 1; }
+}
+.board-nav, .hero-grid { z-index: 2; }
+.ghost { will-change: transform, opacity; }
+
+/* A more physical cover stack: subtle idle movement + crisp state changes. */
+.scene {
+    transform: rotateX(var(--rx, 5deg)) rotateY(var(--ry, -18deg)) translateZ(0);
+    transform-origin: 50% 55%;
+    will-change: transform;
+}
+.hero-stage.is-floating .scene {
+    animation: md-cover-float 6.8s ease-in-out infinite;
+}
+@keyframes md-cover-float {
+    0%, 100% { translate: 0 0; }
+    50% { translate: 0 -9px; }
+}
+.sheet { transition: transform .8s var(--motion-ease), opacity .8s ease; }
+.cover-frame { transform: translateZ(1px); }
+.layers>[data-i] {
+    will-change: opacity, transform;
+    backface-visibility: hidden;
+}
+.layers>[data-i].is-on {
+    animation: md-cover-arrive .9s var(--motion-ease) both;
+}
+@keyframes md-cover-arrive {
+    from { filter: saturate(.7); }
+    to { filter: saturate(1); }
+}
+.chip { transition: transform .45s var(--motion-ease), background .3s ease; }
+.chips>[data-i].is-on .chip { animation: md-chip-in .55s var(--motion-ease) both; }
+@keyframes md-chip-in {
+    from { opacity: 0; transform: translate3d(12px, 8px, 0) scale(.96); }
+    to { opacity: 1; transform: none; }
+}
+
+/* Hero copy and cover switch as one composed scene. */
+.slide.is-on {
+    animation: md-copy-in .72s var(--motion-ease) both;
+}
+@keyframes md-copy-in {
+    from { opacity: 0; transform: translate3d(0, 18px, 0); filter: blur(4px); }
+    to { opacity: 1; transform: none; filter: blur(0); }
+}
+.hero-backdrop { will-change: opacity, transform; }
+.hero-rail .mini {
+    transition: transform .5s var(--motion-ease), border-color .35s ease, background .35s ease;
+}
+@media (hover:hover) {
+    .hero-rail .mini:hover {
+        transform: translateY(-4px);
+        border-color: rgba(255,255,255,.28);
+    }
+}
+
+/* Scroll reveal: activated only after the observer is ready. */
+.md-motion-ready [data-reveal] {
+    opacity: 0;
+    transform: translate3d(0, 24px, 0);
+    filter: blur(3px);
+    transition:
+        opacity .72s ease,
+        transform .9s var(--motion-ease),
+        filter .72s ease;
+    transition-delay: var(--reveal-delay, 0ms);
+    will-change: opacity, transform;
+}
+.md-motion-ready [data-reveal].is-revealed {
+    opacity: 1;
+    transform: none;
+    filter: none;
+}
+.md-motion-ready [data-reveal="card"] {
+    transform: translate3d(0, 30px, 0) scale(.975);
+}
+.md-motion-ready [data-reveal="card"].is-revealed {
+    transform: none;
+}
+.md-motion-ready [data-reveal="rank"] {
+    transform: translate3d(-18px, 10px, 0);
+}
+.md-motion-ready [data-reveal="rank"].is-revealed {
+    transform: none;
+}
+
+/* Poster response is restrained and springy rather than a large generic zoom. */
+.poster {
+    transform-origin: 50% 65%;
+    will-change: transform;
+}
+@media (hover:hover) and (pointer:fine) {
+    .card:hover .poster {
+        transform: perspective(1000px) rotateX(2deg) rotateY(-3deg) translate3d(0,-6px,0);
+    }
+    .card:hover .cover img { transform: scale(1.045); }
+}
+.cover img { backface-visibility: hidden; }
+.track-btn span, .deck-track-btn span, .mini-track-btn span {
+    transition: transform .35s var(--motion-ease), background .2s ease, border-color .2s ease;
+}
+.track-btn:active span, .deck-track-btn:active span, .mini-track-btn:active span {
+    transform: scale(.88);
+}
+
+/* Section headings get a short underline sweep on reveal. */
+.section-bar::after {
+    transform: scaleX(.35);
+    transform-origin: left center;
+    transition: transform .8s var(--motion-ease);
+}
+.section-bar.is-revealed::after { transform: scaleX(1); }
+
+/* Modals and toast use the same motion language. */
+.progress-modal.is-open { animation: md-overlay-in .22s ease both; }
+.progress-modal-card {
+    animation: md-modal-in .48s var(--motion-ease) both;
+}
+@keyframes md-overlay-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes md-modal-in {
+    from { opacity: 0; transform: translateY(18px) scale(.97); }
+    to { opacity: 1; transform: none; }
+}
+.visit-toast {
+    animation: md-toast-in .65s var(--motion-ease) both;
+}
+@keyframes md-toast-in {
+    from { opacity: 0; transform: translate(-50%, 18px) scale(.98); }
+    to { opacity: 1; transform: translate(-50%, 0) scale(1); }
+}
+
+/* Mobile: keep movement smaller and avoid scroll-jank. */
+@media (max-width: 760px) {
+    .hero-stage.is-floating .scene { animation-duration: 8s; }
+    .md-motion-ready [data-reveal] { transform: translate3d(0,16px,0); filter: none; }
+    .md-motion-ready [data-reveal="card"] { transform: translate3d(0,20px,0) scale(.985); }
+}
+@media (prefers-reduced-motion: reduce) {
+    #md-scroll-progress { display: none; }
+    .hero-stage.is-floating .scene,
+    .layers>[data-i].is-on,
+    .chips>[data-i].is-on .chip,
+    .slide.is-on,
+    .visit-toast,
+    .progress-modal,
+    .progress-modal-card { animation: none !important; }
+    .md-motion-ready [data-reveal],
+    .md-motion-ready [data-reveal="card"],
+    .md-motion-ready [data-reveal="rank"] {
+        opacity: 1 !important;
+        transform: none !important;
+        filter: none !important;
+        transition: none !important;
+    }
+}
+</style>
+
 </head>
 
 <body>
@@ -2348,7 +2555,7 @@
                 });
             }
 
-            const stage = document.getElementById('stage');
+            const stage = document.querySelector('#heroBoard .hero-stage');
             let touchActive = false;
             let startX = null, startY = null;
             let lastX = 0, lastY = 0;
@@ -2653,6 +2860,100 @@
             })();
         </script>
     @endguest
+
+
+<script id="manhwadeck-motion-v2-js">
+(function () {
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+    const board = document.getElementById('heroBoard');
+    const stage = document.getElementById('stage');
+
+    // Progress line follows the document, not the intro's internal scroll timeline.
+    const progress = document.createElement('div');
+    progress.id = 'md-scroll-progress';
+    progress.setAttribute('aria-hidden', 'true');
+    document.body.appendChild(progress);
+
+    let scrollTicking = false;
+    function updateScrollProgress() {
+        const max = document.documentElement.scrollHeight - window.innerHeight;
+        const value = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
+        progress.style.transform = `scaleX(${value})`;
+        scrollTicking = false;
+    }
+    window.addEventListener('scroll', () => {
+        if (!scrollTicking) {
+            scrollTicking = true;
+            requestAnimationFrame(updateScrollProgress);
+        }
+    }, { passive: true });
+    window.addEventListener('resize', updateScrollProgress, { passive: true });
+    updateScrollProgress();
+
+    // Reveal content in small groups, with staggered timing.
+    const revealTargets = [
+        ...document.querySelectorAll('.section-bar, .rank-row, .grid .card, .empty-state, .default-pagination')
+    ];
+    revealTargets.forEach((el, index) => {
+        const kind = el.matches('.card') ? 'card' : el.matches('.rank-row') ? 'rank' : 'block';
+        el.dataset.reveal = kind;
+        el.style.setProperty('--reveal-delay', `${Math.min(index % 6, 5) * 55}ms`);
+    });
+
+    if (!reduceMotion && 'IntersectionObserver' in window) {
+        document.documentElement.classList.add('md-motion-ready');
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach((entry) => {
+                if (!entry.isIntersecting) return;
+                entry.target.classList.add('is-revealed');
+                observer.unobserve(entry.target);
+            });
+        }, {
+            threshold: 0.08,
+            rootMargin: '0px 0px -45px 0px'
+        });
+        revealTargets.forEach((el) => observer.observe(el));
+    } else {
+        revealTargets.forEach((el) => el.classList.add('is-revealed'));
+    }
+
+    // Gentle idle float for the 3D book. Pause it when the board is off-screen.
+    if (stage && !reduceMotion && 'IntersectionObserver' in window) {
+        const floatObserver = new IntersectionObserver(([entry]) => {
+            stage.classList.toggle('is-floating', entry.isIntersecting);
+        }, { threshold: 0.15 });
+        floatObserver.observe(stage);
+    }
+
+    // Pointer light adds depth to the board and follows the existing 3D tilt.
+    if (board && finePointer && !reduceMotion) {
+        let pointerFrame = 0;
+        board.addEventListener('pointermove', (event) => {
+            if (event.pointerType !== 'mouse') return;
+            if (pointerFrame) cancelAnimationFrame(pointerFrame);
+            pointerFrame = requestAnimationFrame(() => {
+                const rect = board.getBoundingClientRect();
+                const x = ((event.clientX - rect.left) / rect.width) * 100;
+                const y = ((event.clientY - rect.top) / rect.height) * 100;
+                board.style.setProperty('--pointer-x', `${x}%`);
+                board.style.setProperty('--pointer-y', `${y}%`);
+                pointerFrame = 0;
+            });
+        });
+        board.addEventListener('pointerleave', () => {
+            board.style.setProperty('--pointer-x', '50%');
+            board.style.setProperty('--pointer-y', '35%');
+        });
+    }
+
+    // Pause non-essential transitions while the tab is hidden.
+    document.addEventListener('visibilitychange', () => {
+        if (!stage) return;
+        stage.style.setProperty('--motion-paused', document.hidden ? '1' : '0');
+    });
+})();
+</script>
 
 </body>
 
