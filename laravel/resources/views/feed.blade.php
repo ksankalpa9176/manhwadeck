@@ -2570,7 +2570,7 @@ body { isolation: isolate; }
                     [['Now reading', 'Becoming The Villain’s Family · Chapter 189'], ['Your Highness, This Is Just a Novel', 'Chapter 33 · 11 hours ago']],
                     [['Ch. 137 / 137', 'Finished', 100], ['Ch. 0 / 40', '40 left to read', 10]],
                     [['3 series on your list have new chapters', 'Checked every 6 hours'], ['Your Highness, This Is Just a Novel', 'Chapter 33 · 11 hours ago']],
-                    [['276 series', 'In the catalog'], ['Every 6 hours', 'New chapters checked']]
+                    [[' Enjoy Your reading', 'In the catalog'], ['Every 6 hours', 'New chapters checked']]
                 ];
 
                 var dots = [];
