@@ -54,7 +54,8 @@ class DashboardController extends Controller
     {
         $filter = $request->query('filter', 'all');   // all | safe | unsafe
         $q      = trim((string) $request->query('q', ''));
-        $scrape = $request->query('scrape', 'all');   // all | scrape_log_id | 'manual'
+        $site   = $request->query('site', 'all');     // all | site_id | 'manual'
+        $scrape = $request->query('scrape', 'all');   // all | scrape_log_id | 'no-cycle'
 
         $query = Manhwa::query()->with(['site', 'lastScrapeLog']);
 
@@ -64,7 +65,13 @@ class DashboardController extends Controller
             $query->where('is_safe', false);
         }
 
-        if ($scrape === 'manual') {
+        if ($site === 'manual') {
+            $query->where('source', 'manual');
+        } elseif ($site !== 'all' && is_numeric($site)) {
+            $query->where('site_id', (int) $site);
+        }
+
+        if ($scrape === 'no-cycle') {
             $query->whereNull('last_scrape_log_id');
         } elseif ($scrape !== 'all' && is_numeric($scrape)) {
             $query->where('last_scrape_log_id', (int) $scrape);
@@ -79,19 +86,29 @@ class DashboardController extends Controller
             ->paginate(30)
             ->withQueryString();
 
-        // Recent scrape runs for the "Scrape cycle" filter row
-        $scrapeRuns = ScrapeLog::orderByDesc('id')->limit(30)->get()->map(function ($log) {
+        // Dropdown 1: Sites + manual counts
+        $sites = Site::orderBy('name')->get();
+        $siteCounts = $sites->mapWithKeys(function ($s) {
+            return [$s->id => Manhwa::where('site_id', $s->id)->count()];
+        });
+        $manualCount = Manhwa::where('source', 'manual')->count();
+
+        // Dropdown 2: Scrape cycles (#id) with counts
+        $scrapeRuns = ScrapeLog::orderByDesc('id')->limit(50)->get()->map(function ($log) {
             $log->items_count = Manhwa::where('last_scrape_log_id', $log->id)->count();
             return $log;
         });
+        $noCycleCount = Manhwa::whereNull('last_scrape_log_id')->count();
 
         $allCount    = Manhwa::count();
         $safeCount   = Manhwa::where('is_safe', true)->count();
         $unsafeCount = Manhwa::where('is_safe', false)->count();
 
         return view('admin.catalog', compact(
-            'manhwas', 'filter', 'q', 'scrape',
-            'scrapeRuns', 'allCount', 'safeCount', 'unsafeCount'
+            'manhwas', 'filter', 'q', 'site', 'scrape',
+            'sites', 'siteCounts', 'manualCount',
+            'scrapeRuns', 'noCycleCount',
+            'allCount', 'safeCount', 'unsafeCount'
         ));
     }
 
