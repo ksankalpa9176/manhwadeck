@@ -559,6 +559,7 @@
 
             <div class="admin-tabs">
                 <a href="{{ route('admin.dashboard') }}" class="admin-tab">Dashboard</a>
+                <a href="{{ route('admin.catalog') }}" class="admin-tab">Catalog Moderation</a>
                 <a href="{{ route('admin.logs') }}" class="admin-tab active">Scrape Logs</a>
                 <a href="{{ route('admin.sites.index') }}" class="admin-tab">Sites</a>
                 <a href="{{ route('feed') }}" target="_blank" class="admin-tab gold">Feed →</a>

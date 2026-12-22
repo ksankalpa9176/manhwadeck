@@ -12,6 +12,7 @@ class Manhwa extends Model
         'latest_chapter', 'published_at', 'cover_url_source',
         'source', 'site_id', 'added_by_user_id', 'scraper_tracked',
         'scraped_at', 'manual_added_at',
+        'is_safe',
     ];
 
     protected $casts = [
@@ -20,9 +21,15 @@ class Manhwa extends Model
         'scraped_at'      => 'integer',
         'manual_added_at' => 'integer',
         'scraper_tracked' => 'boolean',
+        'is_safe'         => 'boolean',
     ];
 
     public function site() { return $this->belongsTo(Site::class); }
+
+    public function scopeSafe($query)
+    {
+        return $query->where('is_safe', true);
+    }
 
     public function getCoverUrlAttribute(): ?string
     {

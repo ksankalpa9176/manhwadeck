@@ -52,6 +52,8 @@ Route::middleware('auth')->group(function () {
 Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/',                     [DashboardController::class, 'index'])->name('dashboard');
     Route::get('/logs',                 [DashboardController::class, 'logs'])->name('logs');
+    Route::get('/catalog',              [DashboardController::class, 'catalog'])->name('catalog');
+    Route::post('/catalog/{manhwa}/toggle-safe', [DashboardController::class, 'toggleSafe'])->name('manhwa.toggleSafe');
     Route::get('/sites',                [SitesController::class, 'index'])->name('sites.index');
     Route::post('/sites/{site}/toggle', [SitesController::class, 'toggle'])->name('sites.toggle');
 });
