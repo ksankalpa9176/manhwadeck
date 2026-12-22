@@ -1603,7 +1603,7 @@ body { isolation: isolate; }
                 <div class="ix-world">
                     <div class="ix-anchor">
                         <div class="ix-hero">
-                            <img src="{{ asset('images/intro-character.webp') }}"
+                            <img src="{{ asset('images/character.webp') }}"
                                  alt="Manhwa character with glowing blue eyes, surrounded by floating dark cards"
                                  onerror="this.style.opacity='0';console.warn('Intro character not found: public/images/intro-character.webp')">
                         </div>
