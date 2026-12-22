@@ -14,6 +14,18 @@
         href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;900&family=Instrument+Serif:ital@0;1&display=swap"
         rel="stylesheet">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
+
+    {{-- Hide the intro before paint if this guest has already seen it this session --}}
+    <script>
+        (function () {
+            try {
+                if (sessionStorage.getItem('md_intro_seen') === '1') {
+                    document.documentElement.classList.add('intro-seen');
+                }
+            } catch (e) {}
+        })();
+    </script>
+
     <style>
         :root {
             --ink: #0a090e;
@@ -53,8 +65,10 @@
         }
 
         /* ══════════════════════════════════════════
-           V8 GUEST INTRO
+           V8 GUEST INTRO  (exact V8 layout + motion)
            ══════════════════════════════════════════ */
+        html.intro-seen .flow { display: none; }
+
         .flow {
             position: relative;
             height: 560vh;
@@ -1583,10 +1597,6 @@
     </style>
 
 <style id="manhwadeck-motion-v2">
-/* =========================================================
-   MANHWADECK FEED MOTION — V2
-   Progressive enhancement: content remains visible without JS.
-   ========================================================= */
 :root {
     --motion-fast: 180ms;
     --motion-base: 420ms;
@@ -1784,7 +1794,7 @@ body { isolation: isolate; }
 <body>
 
     {{-- ══════════════════════════════════════════════════════════════
-         V8 GUEST INTRO — only guests see this. Logged-in users skip.
+         V8 GUEST INTRO — guests only, first visit of the session only.
          ══════════════════════════════════════════════════════════════ --}}
     @guest
         @php
@@ -1797,7 +1807,7 @@ body { isolation: isolate; }
         @endphp
 
         <section class="flow" id="flow" aria-label="Introduction to ManhwaDeck">
-            <div class="stage" id="stage" data-scene="0">
+            <div class="stage" id="introStage" data-scene="0">
                 <div class="bgword" aria-hidden="true" id="bgword">
                     <span class="on" data-bg="0">MANHWADECK</span>
                     <span data-bg="1">TRACK</span>
@@ -1850,7 +1860,7 @@ body { isolation: isolate; }
 
                 <div class="world">
                     <div class="anchor">
-                        <div class="hero" id="hero">
+                        <div class="hero" id="introHero">
                             <img src="{{ asset('images/intro-character.webp') }}"
                                  alt="Manhwa character"
                                  onerror="this.style.opacity='0'">
@@ -2762,18 +2772,19 @@ body { isolation: isolate; }
         })();
     </script>
 
-    {{-- ── V8 GUEST INTRO JS (completed) ── --}}
+    {{-- ── V8 GUEST INTRO JS (exact V8 behavior, first-visit gated) ── --}}
     @guest
         <script>
             (function () {
                 const flow = document.getElementById('flow');
-                const stageEl = document.getElementById('stage');
+                if (!flow || document.documentElement.classList.contains('intro-seen')) return;
+
+                const stageEl = document.getElementById('introStage');
                 const copy = document.getElementById('copy');
                 const bgword = document.getElementById('bgword');
                 const ring = document.getElementById('ring');
-                const hero = document.getElementById('hero');
+                const hero = document.getElementById('introHero');
                 const dots = document.getElementById('dots');
-                if (!flow || !stageEl || !ring) return;
 
                 const scs = Array.from(copy.querySelectorAll('.sc'));
                 const bgSpans = Array.from(bgword.querySelectorAll('span'));
@@ -2781,9 +2792,17 @@ body { isolation: isolate; }
                 const steps = 5;
 
                 const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-                const isMobile = () => window.innerWidth <= 860;
 
-                // Create intro step dots
+                // Exact V8 card positions (desktop). Mobile gets the V8 media-query
+                // anchor/hero resize; the cards keep the same relative offsets.
+                const cardPos = [
+                    { x: -240, y: -120, z: 60, ry: -18, delay: 0 },
+                    { x:  240, y: -140, z: 30, ry:  18, delay: 0.15 },
+                    { x: -210, y:  140, z: 80, ry: -10, delay: 0.3 },
+                    { x:  230, y:  150, z: 50, ry:  12, delay: 0.45 },
+                ];
+
+                // Dots
                 for (let i = 0; i < steps; i++) {
                     const b = document.createElement('button');
                     b.className = 'dot' + (i === 0 ? ' on' : '');
@@ -2798,27 +2817,6 @@ body { isolation: isolate; }
                 }
                 const dotEls = Array.from(dots.querySelectorAll('.dot'));
 
-                // Orbit layout for the four floating cards around the character.
-                // Values scale down on mobile so cards stay inside the viewport.
-                function getCardPositions() {
-                    if (isMobile()) {
-                        return [
-                            { x: -110, y: -60, z: 40, ry: -14, delay: 0.0 },
-                            { x:  110, y: -70, z: 20, ry:  14, delay: 0.15 },
-                            { x: -100, y:  80, z: 50, ry:  -8, delay: 0.30 },
-                            { x:  105, y:  85, z: 30, ry:  10, delay: 0.45 },
-                        ];
-                    }
-                    return [
-                        { x: -240, y: -120, z: 60, ry: -18, delay: 0.0 },
-                        { x:  240, y: -140, z: 30, ry:  18, delay: 0.15 },
-                        { x: -210, y:  140, z: 80, ry: -10, delay: 0.30 },
-                        { x:  230, y:  150, z: 50, ry:  12, delay: 0.45 },
-                    ];
-                }
-
-                let cardPos = getCardPositions();
-
                 function setScene(i) {
                     if (stageEl.dataset.scene === String(i)) return;
                     stageEl.dataset.scene = String(i);
@@ -2827,24 +2825,44 @@ body { isolation: isolate; }
                     dotEls.forEach((d, idx) => d.classList.toggle('on', idx === i));
                 }
 
-                // Position the orbiting cards immediately (so they don't stack at origin
-                // before the first scroll frame) and on every update.
-                function layoutCards(progress) {
+                // Exact V8 update: hero translate/rotate, ring rotateY, card orbit + fade.
+                function update() {
+                    const rect = flow.getBoundingClientRect();
+                    const total = flow.offsetHeight - window.innerHeight;
+                    const scrolled = Math.min(Math.max(-rect.top, 0), total);
+                    const progress = total > 0 ? scrolled / total : 0;
+
+                    const scene = Math.min(steps - 1, Math.floor(progress * steps));
+                    setScene(scene);
+
+                    if (hero) {
+                        hero.style.transform =
+                            `translate3d(0, ${progress * 80}px, ${progress * -140}px) rotateY(${progress * 12}deg)`;
+                    }
+
+                    if (ring) {
+                        ring.style.transform =
+                            `translateY(calc(var(--ph) * .15)) rotateX(-12deg) rotateY(${progress * 40}deg)`;
+                    }
+
                     fcs.forEach((fc, idx) => {
                         const p = cardPos[idx % cardPos.length];
                         const appear = Math.min(1, Math.max(0, 0.35 + progress * 2 - p.delay));
                         fc.style.opacity = String(appear);
                         fc.style.transform =
-                            `translate3d(${p.x + progress * 40}px, ${p.y}px, ${p.z}px) ` +
-                            `rotateY(${p.ry}deg) scale(${0.85 + appear * 0.15})`;
+                            `translate3d(${p.x + progress * 40}px, ${p.y}px, ${p.z}px) rotateY(${p.ry}deg) scale(${0.85 + appear * 0.15})`;
                     });
+
+                    // First-visit gate: once the user is past the intro, hide it
+                    // for the rest of the session so a reload skips straight to feed.
+                    if (progress > 0.92) {
+                        try { sessionStorage.setItem('md_intro_seen', '1'); } catch (e) {}
+                    }
                 }
 
-                // Use a proper viewport height unit for --ph so mobile browser chrome
-                // doesn't break the sticky stage.
+                // Sync --ph to real viewport height (mobile chrome).
                 function syncPh() {
-                    const vh = window.innerHeight;
-                    flow.style.setProperty('--ph', vh + 'px');
+                    flow.style.setProperty('--ph', window.innerHeight + 'px');
                 }
 
                 let rafPending = false;
@@ -2857,66 +2875,26 @@ body { isolation: isolate; }
                     });
                 }
 
-                function update() {
-                    const rect = flow.getBoundingClientRect();
-                    const total = Math.max(1, flow.offsetHeight - window.innerHeight);
-                    const scrolled = Math.min(Math.max(-rect.top, 0), total);
-                    const progress = total > 0 ? scrolled / total : 0;
-
-                    const sceneIdx = Math.min(steps - 1, Math.floor(progress * steps));
-                    setScene(sceneIdx);
-
-                    if (hero) {
-                        hero.style.transform =
-                            `translate3d(0, ${progress * 80}px, ${progress * -140}px) rotateY(${progress * 12}deg)`;
-                    }
-
-                    if (ring) {
-                        ring.style.transform =
-                            `translateY(calc(var(--ph) * .15)) rotateX(-12deg) rotateY(${progress * 40}deg)`;
-                    }
-
-                    layoutCards(progress);
-                }
-
-                // Initial state
                 syncPh();
-                layoutCards(0);
                 update();
 
                 window.addEventListener('scroll', onScroll, { passive: true });
-                window.addEventListener('resize', () => {
-                    syncPh();
-                    cardPos = getCardPositions();
-                    update();
-                });
+                window.addEventListener('resize', () => { syncPh(); update(); });
                 window.addEventListener('orientationchange', () => {
-                    setTimeout(() => { syncPh(); cardPos = getCardPositions(); update(); }, 120);
+                    setTimeout(() => { syncPh(); update(); }, 120);
                 });
 
-                // Keyboard support: Up/Down advance the intro when it's in view.
-                document.addEventListener('keydown', (e) => {
-                    if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
-                    const rect = flow.getBoundingClientRect();
-                    const inView = rect.top < window.innerHeight && rect.bottom > 0;
-                    if (!inView) return;
-                    e.preventDefault();
-                    const total = flow.offsetHeight - window.innerHeight;
-                    const target = flow.offsetTop + total * (e.key === 'ArrowDown' ? 1 : -1);
-                    window.scrollTo({ top: target, behavior: 'smooth' });
-                });
-
-                // Skip link: jump past the intro.
+                // Skip link
                 const skip = flow.querySelector('.skip-link');
                 if (skip) {
                     skip.addEventListener('click', (e) => {
                         e.preventDefault();
+                        try { sessionStorage.setItem('md_intro_seen', '1'); } catch (err) {}
                         const anchor = document.getElementById('feedAnchor');
                         if (anchor) anchor.scrollIntoView({ behavior: 'smooth' });
                     });
                 }
 
-                // Reduced motion: just keep the first scene visible, no transforms.
                 if (reduce) {
                     scs.forEach((el, idx) => el.classList.toggle('on', idx === 0));
                     bgSpans.forEach((el, idx) => el.classList.toggle('on', idx === 0));
