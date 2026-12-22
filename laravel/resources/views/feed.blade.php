@@ -64,343 +64,86 @@
         }
 
         /* ══════════════════════════════════════════
-           V8 GUEST INTRO  (exact V8 layout + motion)
+           GUEST INTRO (v8) — every class is prefixed ix-
            ══════════════════════════════════════════ */
-        html.intro-seen .flow { display: none; }
-
-        .flow {
-            position: relative;
-            height: 560vh;
-            z-index: 5;
-            --ph: 100vh;
-        }
-
-        .stage {
-            position: sticky;
-            top: 0;
-            height: 100vh;
-            overflow: hidden;
+        html.intro-seen .ix-flow { display: none; }
+        .ix-flow { position: relative; height: 560vh; z-index: 5; --ph: 100vh; }
+        .ix-stage {
+            position: sticky; top: 0; height: 100vh; overflow: hidden;
             background:
-                radial-gradient(900px 600px at 84% 58%, rgba(225, 29, 72, .10), transparent 65%),
-                radial-gradient(800px 520px at 6% 78%, rgba(99, 102, 241, .09), transparent 65%),
+                radial-gradient(900px 600px at 84% 58%, rgba(225,29,72,.10), transparent 65%),
+                radial-gradient(800px 520px at 6% 78%, rgba(99,102,241,.09), transparent 65%),
                 var(--ink);
         }
 
-        .bgword {
-            position: absolute;
-            left: 50%;
-            top: 50%;
-            transform: translate(-50%, -50%);
-            font-weight: 900;
-            font-size: clamp(100px, 20vw, 300px);
-            letter-spacing: -.04em;
-            color: transparent;
-            -webkit-text-stroke: 1.5px rgba(255, 255, 255, .08);
-            white-space: nowrap;
-            pointer-events: none;
-            z-index: 0;
-        }
+        .ix-nav { position: absolute; top: 0; left: 0; right: 0; z-index: 8; display: flex; align-items: center; gap: 12px; padding: 18px 32px; background: linear-gradient(to bottom, rgba(10,9,14,.85), transparent); }
+        .ix-brand { display: inline-flex; align-items: center; gap: 10px; font-family: var(--serif); font-size: 22px; line-height: 1; color: var(--text); }
+        .ix-brand img { width: 32px; height: 32px; object-fit: contain; display: block; }
+        .ix-spacer { flex: 1; }
+        .ix-btn { display: inline-flex; align-items: center; justify-content: center; height: 40px; padding: 0 18px; border-radius: 999px; border: 1px solid var(--line-hi); background: rgba(255,255,255,.07); color: var(--text); font-size: 14px; font-weight: 600; cursor: pointer; }
+        .ix-btn.primary { background: var(--accent); border-color: transparent; color: #fff; }
+        .ix-btn.lg { height: 52px; padding: 0 26px; }
+        .ix-btn.cta { height: 52px; padding: 0 28px; font-size: 15px; box-shadow: 0 12px 30px rgba(225,29,72,.45); }
 
-        .bgword span {
-            position: absolute;
-            left: 50%;
-            top: 50%;
-            transform: translate(-50%, -50%);
-            opacity: 0;
-            transition: opacity .5s;
-        }
+        .ix-bgword { position: absolute; left: 50%; top: 50%; transform: translate(-50%,-50%); font-weight: 900; font-size: clamp(100px,20vw,300px); letter-spacing: -.04em; color: transparent; -webkit-text-stroke: 1.5px rgba(255,255,255,.08); white-space: nowrap; pointer-events: none; z-index: 0; }
+        .ix-bgword span { position: absolute; left: 50%; top: 50%; transform: translate(-50%,-50%); opacity: 0; transition: opacity .5s; }
+        .ix-bgword span.on { opacity: 1; }
 
-        .bgword span.on { opacity: 1; }
+        .ix-copy { position: absolute; left: clamp(24px,6vw,96px); top: 50%; transform: translateY(-48%); width: min(46%,600px); z-index: 4; display: grid; }
+        .ix-sc { grid-area: 1/1; opacity: 0; transform: translateY(18px); transition: opacity .5s, transform .7s var(--ease); pointer-events: none; }
+        .ix-sc.on { opacity: 1; transform: none; pointer-events: auto; }
+        .ix-eyebrow { font-family: var(--serif); font-style: italic; font-size: 20px; color: var(--gold); margin-bottom: 6px; }
+        .ix-copy h1, .ix-copy h2 { font-family: var(--serif); font-weight: 400; line-height: 1; letter-spacing: -.015em; font-size: clamp(44px,6.4vw,92px); margin-bottom: 18px; }
+        .ix-sub { font-size: 16px; line-height: 1.55; color: var(--muted); max-width: 480px; margin-bottom: 28px; }
+        .ix-cta-row { display: flex; gap: 12px; flex-wrap: wrap; }
+        .ix-skip { display: inline-block; margin-top: 16px; font-size: 13px; color: var(--faint); text-decoration: underline; text-underline-offset: 3px; }
+        .ix-stats { display: flex; gap: 14px; flex-wrap: wrap; margin: 0 0 26px; }
+        .ix-stat { padding: 14px 18px; border-radius: 18px; min-width: 120px; background: linear-gradient(150deg, rgba(255,255,255,.12), rgba(255,255,255,.03)); border: 1px solid var(--line-hi); }
+        .ix-stat .num { font-family: var(--serif); font-size: 34px; line-height: 1; }
+        .ix-stat .lbl { font-size: 11.5px; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; margin-top: 6px; }
 
-        .copy {
-            position: absolute;
-            left: clamp(24px, 6vw, 96px);
-            top: 50%;
-            transform: translateY(-48%);
-            width: min(46%, 600px);
-            z-index: 4;
-            display: grid;
-        }
+        .ix-world { position: absolute; inset: 0; z-index: 2; perspective: 1500px; pointer-events: none; }
+        .ix-anchor { position: absolute; left: 66%; top: calc(var(--ph) * .53); width: 0; height: 0; transform-style: preserve-3d; }
+        .ix-hero { position: absolute; left: 0; top: 0; height: var(--ph); aspect-ratio: 864/1152; margin: calc(var(--ph) * -.5) 0 0 calc(var(--ph) * 864 / 1152 / -2); transform-style: preserve-3d; }
+        .ix-hero img { width: 100%; height: 100%; object-fit: contain; display: block; filter: drop-shadow(0 30px 40px rgba(0,0,0,.6)); }
+        .ix-ring { position: absolute; left: 0; top: 0; width: 0; height: 0; transform-style: preserve-3d; transform: translateY(calc(var(--ph) * .15)) rotateX(-12deg); }
+        .ix-fc { --w: clamp(96px,11vw,170px); position: absolute; left: 0; top: 0; width: var(--w); aspect-ratio: 2/3; margin: calc(var(--w) * -.75) 0 0 calc(var(--w) / -2); padding: 6px; border-radius: 20px; border: 1px solid rgba(255,255,255,.4); background: linear-gradient(150deg, rgba(255,255,255,.3), rgba(255,255,255,.07)); box-shadow: 0 40px 70px rgba(0,0,0,.6); opacity: 0; will-change: transform, opacity; }
+        .ix-art { position: relative; width: 100%; height: 100%; border-radius: 14px; overflow: hidden; background: #1b1f3a; }
+        .ix-face { position: absolute; inset: 0; opacity: 0; }
+        .ix-face::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to top, rgba(8,7,12,.8) 0%, rgba(8,7,12,0) 55%); }
+        .ix-bg { position: absolute; inset: 0; background: linear-gradient(160deg, var(--c1), var(--c2)); }
+        .ix-face img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+        .ix-meta { position: absolute; left: 10px; right: 10px; bottom: 10px; z-index: 2; }
+        .ix-meta b { display: block; font-family: var(--serif); font-weight: 400; font-size: clamp(13px,1.3vw,19px); line-height: 1.05; text-shadow: 0 2px 10px rgba(0,0,0,.8); }
+        .ix-meta small { display: block; font-size: 11px; color: var(--muted); margin-top: 3px; }
+        .ix-bar { display: none; height: 5px; border-radius: 999px; background: rgba(255,255,255,.12); margin-top: 7px; overflow: hidden; }
+        .ix-bar s { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--accent), var(--accent-hi)); }
+        .ix-new { display: none; position: absolute; top: 10px; left: 10px; z-index: 3; min-width: 18px; height: 18px; padding: 0 7px; border-radius: 999px; background: var(--accent); color: #fff; font-size: 11px; font-weight: 700; align-items: center; justify-content: center; }
+        .ix-stage[data-scene="1"] .ix-bar { display: block; }
+        .ix-stage[data-scene="2"] .ix-fc.has-new .ix-new { display: inline-flex; }
 
-        .sc {
-            grid-area: 1 / 1;
-            opacity: 0;
-            transform: translateY(18px);
-            transition: opacity .5s, transform .7s var(--ease);
-            pointer-events: none;
-        }
+        .ix-mini { position: absolute; right: clamp(20px,3vw,44px); bottom: 76px; width: min(280px,24vw); z-index: 6; display: grid; gap: 12px; }
+        .ix-mc { padding: 16px 18px; border-radius: 20px; background: linear-gradient(150deg, rgba(255,255,255,.12), rgba(255,255,255,.03)); border: 1px solid var(--line-hi); box-shadow: 0 24px 50px rgba(0,0,0,.5); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); transition: transform .6s var(--ease); }
+        .ix-mc.swap { transform: translateY(8px) rotate(1.5deg); }
+        .ix-mc h3 { font-size: 14px; font-weight: 600; }
+        .ix-mc p { font-size: 12.5px; color: var(--muted); margin-top: 3px; }
+        .ix-pr { display: none; height: 5px; border-radius: 999px; background: rgba(255,255,255,.08); margin-top: 10px; overflow: hidden; }
+        .ix-pr s { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--accent), var(--accent-hi)); }
 
-        .sc.on {
-            opacity: 1;
-            transform: none;
-            pointer-events: auto;
-        }
-
-        .copy .eyebrow {
-            font-family: var(--serif);
-            font-style: italic;
-            font-size: 20px;
-            color: var(--gold);
-            margin-bottom: 6px;
-        }
-
-        .copy h1,
-        .copy h2 {
-            font-family: var(--serif);
-            font-weight: 400;
-            line-height: 1;
-            letter-spacing: -.015em;
-            font-size: clamp(44px, 6.4vw, 92px);
-            margin-bottom: 18px;
-        }
-
-        .copy .sub {
-            font-size: 16px;
-            line-height: 1.55;
-            color: var(--muted);
-            max-width: 480px;
-            margin-bottom: 28px;
-        }
-
-        .copy .cta-row {
-            display: flex;
-            gap: 12px;
-            flex-wrap: wrap;
-        }
-
-        .copy .stats {
-            display: flex;
-            gap: 14px;
-            flex-wrap: wrap;
-            margin: 0 0 26px;
-        }
-
-        .copy .stat {
-            padding: 14px 18px;
-            border-radius: 18px;
-            min-width: 120px;
-            background: linear-gradient(150deg, rgba(255, 255, 255, .12), rgba(255, 255, 255, .03));
-            border: 1px solid var(--line-hi);
-        }
-
-        .copy .stat .num {
-            font-family: var(--serif);
-            font-size: 34px;
-            line-height: 1;
-        }
-
-        .copy .stat .lbl {
-            font-size: 11.5px;
-            color: var(--muted);
-            text-transform: uppercase;
-            letter-spacing: .06em;
-            margin-top: 6px;
-        }
-
-        .world {
-            position: absolute;
-            inset: 0;
-            z-index: 2;
-            perspective: 1500px;
-            pointer-events: none;
-        }
-
-        .anchor {
-            position: absolute;
-            left: 66%;
-            top: calc(var(--ph) * .53);
-            width: 0;
-            height: 0;
-            transform-style: preserve-3d;
-        }
-
-        .hero {
-            position: absolute;
-            left: 0;
-            top: 0;
-            height: var(--ph);
-            aspect-ratio: 864 / 1152;
-            margin: calc(var(--ph) * -.5) 0 0 calc(var(--ph) * 864 / 1152 / -2);
-            transform-style: preserve-3d;
-        }
-
-        .hero img {
-            width: 100%;
-            height: 100%;
-            object-fit: contain;
-            display: block;
-            filter: drop-shadow(0 30px 40px rgba(0, 0, 0, .6));
-        }
-
-        .ring {
-            position: absolute;
-            left: 0;
-            top: 0;
-            width: 0;
-            height: 0;
-            transform-style: preserve-3d;
-            transform: translateY(calc(var(--ph) * .15)) rotateX(-12deg);
-            transition: transform .25s linear;
-        }
-
-        .fc {
-            --w: clamp(96px, 11vw, 170px);
-            position: absolute;
-            left: 0;
-            top: 0;
-            width: var(--w);
-            aspect-ratio: 2 / 3;
-            margin: calc(var(--w) * -.75) 0 0 calc(var(--w) / -2);
-            padding: 6px;
-            border-radius: 20px;
-            border: 1px solid rgba(255, 255, 255, .4);
-            background: linear-gradient(150deg, rgba(255, 255, 255, .3), rgba(255, 255, 255, .07));
-            box-shadow: 0 40px 70px rgba(0, 0, 0, .6);
-            opacity: 0;
-            will-change: transform, opacity;
-            transform-style: preserve-3d;
-            transition: opacity .6s ease;
-        }
-
-        .fc .art {
-            position: relative;
-            width: 100%;
-            height: 100%;
-            border-radius: 14px;
-            overflow: hidden;
-            background: #1b1f3a;
-        }
-
-        .fc .art img {
-            position: absolute;
-            inset: 0;
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-            display: block;
-        }
-
-        .fc .art::after {
-            content: "";
-            position: absolute;
-            inset: 0;
-            background: linear-gradient(to top, rgba(8, 7, 12, .8) 0%, rgba(8, 7, 12, 0) 55%);
-        }
-
-        .fc .meta {
-            position: absolute;
-            left: 10px;
-            right: 10px;
-            bottom: 10px;
-            z-index: 2;
-        }
-
-        .fc b {
-            display: block;
-            font-family: var(--serif);
-            font-weight: 400;
-            font-size: clamp(13px, 1.3vw, 19px);
-            line-height: 1.05;
-            text-shadow: 0 2px 10px rgba(0, 0, 0, .8);
-        }
-
-        .mini {
-            position: absolute;
-            right: clamp(20px, 3vw, 44px);
-            bottom: 76px;
-            width: min(280px, 24vw);
-            z-index: 6;
-            display: grid;
-            gap: 12px;
-        }
-
-        .mc {
-            padding: 16px 18px;
-            border-radius: 20px;
-            background: linear-gradient(150deg, rgba(255, 255, 255, .12), rgba(255, 255, 255, .03));
-            border: 1px solid var(--line-hi);
-            box-shadow: 0 24px 50px rgba(0, 0, 0, .5);
-            backdrop-filter: blur(10px);
-            -webkit-backdrop-filter: blur(10px);
-        }
-
-        .mc h3 { font-size: 14px; font-weight: 600; }
-        .mc p { font-size: 12.5px; color: var(--muted); margin-top: 3px; }
-
-        .dots {
-            position: absolute;
-            bottom: 28px;
-            left: 50%;
-            transform: translateX(-50%);
-            display: flex;
-            gap: 6px;
-            align-items: center;
-            z-index: 7;
-        }
-
-        .dot {
-            width: 6px;
-            height: 6px;
-            border: 0;
-            padding: 0;
-            border-radius: 999px;
-            background: rgba(255, 255, 255, .25);
-            cursor: pointer;
-            transition: width .3s, background .3s;
-        }
-
-        .dot.on {
-            width: 22px;
-            background: var(--text);
-        }
-
-        .hint {
-            position: absolute;
-            bottom: 24px;
-            left: clamp(24px, 6vw, 96px);
-            font-size: 12.5px;
-            color: var(--faint);
-            letter-spacing: .08em;
-            text-transform: uppercase;
-            z-index: 6;
-        }
-
-        .copy .hero-cta {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            height: 52px;
-            padding: 0 28px;
-            border-radius: 999px;
-            background: var(--accent);
-            color: #fff;
-            font-size: 15px;
-            font-weight: 600;
-            text-decoration: none;
-            box-shadow: 0 12px 30px rgba(225, 29, 72, .45);
-        }
-
-        .copy .skip-link {
-            display: inline-block;
-            margin-top: 16px;
-            font-size: 13px;
-            color: var(--faint);
-            text-decoration: underline;
-            text-underline-offset: 3px;
-        }
+        .ix-dots { position: absolute; bottom: 28px; left: 50%; transform: translateX(-50%); display: flex; gap: 6px; align-items: center; z-index: 7; }
+        .ix-dot { width: 6px; height: 6px; border: 0; padding: 0; border-radius: 999px; background: rgba(255,255,255,.25); cursor: pointer; transition: width .3s, background .3s; }
+        .ix-dot.on { width: 22px; background: var(--text); }
+        .ix-hint { position: absolute; bottom: 24px; left: clamp(24px,6vw,96px); font-size: 12.5px; color: var(--faint); letter-spacing: .08em; text-transform: uppercase; z-index: 6; }
 
         @media (max-width: 860px) {
-            .copy { top: 78px; transform: none; width: calc(100% - 40px); }
-            .copy h1, .copy h2 { font-size: clamp(36px, 10.5vw, 54px); margin-bottom: 12px; }
-            .copy .sub { font-size: 14px; margin-bottom: 16px; }
-            .copy .eyebrow { font-size: 17px; }
-            .copy .stats { display: none; }
-            .mini, .hint { display: none; }
-            .anchor { left: 50%; top: calc(var(--ph) * .69); }
-            .hero {
-                height: calc(var(--ph) * .62);
-                margin: calc(var(--ph) * -.31) 0 0 calc(var(--ph) * .62 * 864 / 1152 / -2);
-            }
+            .ix-nav { padding: 14px 18px; }
+            .ix-copy { top: 78px; transform: none; width: calc(100% - 40px); }
+            .ix-copy h1, .ix-copy h2 { font-size: clamp(36px,10.5vw,54px); margin-bottom: 12px; }
+            .ix-sub { font-size: 14px; margin-bottom: 16px; }
+            .ix-eyebrow { font-size: 17px; }
+            .ix-stats, .ix-mini, .ix-hint { display: none; }
+            .ix-anchor { left: 50%; top: calc(var(--ph) * .69); }
+            .ix-hero { height: calc(var(--ph) * .62); margin: calc(var(--ph) * -.31) 0 0 calc(var(--ph) * .62 * 864 / 1152 / -2); }
         }
 
         /* ══════════════════════════════════════════
@@ -1792,103 +1535,100 @@ body { isolation: isolate; }
 <body>
 
     {{-- ══════════════════════════════════════════════════════════════
-         V8 GUEST INTRO — guests only, first visit of the session only.
+         GUEST INTRO (v8) — guests only, first visit of the session only.
          ══════════════════════════════════════════════════════════════ --}}
     @guest
         @php
-            $introCards = [
-                ['img' => 'https://arenascan.com/wp-content/uploads/2025/06/Becoming-The-Villains-Family.jpg', 'title' => 'Becoming The Villain’s Family'],
-                ['img' => 'https://arenascan.com/wp-content/uploads/2025/07/750146c1-09f7-437e-9f25-079b7c3deab4.jpg', 'title' => 'Another Typical Fantasy Romance'],
-                ['img' => 'https://arenascan.com/wp-content/uploads/2025/09/9bb73a0c-c8e4-464b-aae6-23fe5444d998.webp', 'title' => 'Your Highness, This Is Just a Novel'],
-                ['img' => 'https://arenascan.com/wp-content/uploads/2025/06/Becoming-The-Villains-Family.jpg', 'title' => 'The Wind Mage'],
+            // Hard-coded for now. Later you can build this from $newTitles (cover_url, title, latest_chapter).
+            // 'prog' and the missing chapter numbers are demo values for the "your library" step.
+            $ixCards = [
+                ['img' => 'https://arenascan.com/wp-content/uploads/2025/06/Becoming-The-Villains-Family.jpg', 'title' => 'Becoming The Villain’s Family', 'ch' => 189, 'prog' => 100, 'new' => true, 'c1' => '#1b1f3a', 'c2' => '#e11d48'],
+                ['img' => 'https://arenascan.com/wp-content/uploads/2025/07/750146c1-09f7-437e-9f25-079b7c3deab4.jpg', 'title' => 'Another Typical Fantasy Romance', 'ch' => null, 'prog' => 62, 'new' => false, 'c1' => '#0f766e', 'c2' => '#1e1b4b'],
+                ['img' => 'https://arenascan.com/wp-content/uploads/2025/09/9bb73a0c-c8e4-464b-aae6-23fe5444d998.webp', 'title' => 'Your Highness, This Is Just a Novel', 'ch' => 33, 'prog' => 100, 'new' => true, 'c1' => '#312e81', 'c2' => '#a21caf'],
+                ['img' => 'https://arenascan.com/wp-content/uploads/2025/06/Becoming-The-Villains-Family.jpg', 'title' => 'The Wind Mage', 'ch' => null, 'prog' => 25, 'new' => true, 'c1' => '#9a3412', 'c2' => '#1c1917'],
             ];
         @endphp
 
-        <section class="flow" id="flow" aria-label="Introduction to ManhwaDeck">
-            <div class="stage" id="introStage" data-scene="0">
-                <div class="bgword" aria-hidden="true" id="bgword">
-                    <span class="on" data-bg="0">MANHWADECK</span>
-                    <span data-bg="1">TRACK</span>
-                    <span data-bg="2">ALERTS</span>
-                    <span data-bg="3">STATS</span>
-                    <span data-bg="4">JOIN</span>
-                </div>
+        <section class="ix-flow" id="ixFlow" aria-label="Introduction to ManhwaDeck">
+            <div class="ix-stage" id="ixStage" data-scene="0">
 
-                <div class="copy" id="copy">
-                    <div class="sc on" data-sc="0">
-                        <p class="eyebrow">Track · Read · Never miss</p>
+                <header class="ix-nav">
+                    <a href="{{ route('feed') }}" class="ix-brand">
+                        <img src="{{ asset('images/logo.png') }}" alt=""><span>ManhwaDeck</span>
+                    </a>
+                    <span class="ix-spacer"></span>
+                    <a href="{{ route('login') }}" class="ix-btn">Log in</a>
+                    <a href="{{ route('register') }}" class="ix-btn primary">Join</a>
+                </header>
+
+                <div class="ix-bgword" aria-hidden="true"><span class="on">MANHWADECK</span><span>TRACK</span><span>ALERTS</span><span>JOIN</span></div>
+
+                <div class="ix-copy">
+                    <div class="ix-sc on">
+                        <p class="ix-eyebrow">Track · Read · Never miss</p>
                         <h1>Your manhwa deck,<br>always up to date.</h1>
-                        <p class="sub">A reading list, progress tracker, and new-chapter alerts — built for readers who follow dozens of series.</p>
+                        <p class="ix-sub">A reading list, progress tracker, and new-chapter alerts — built for readers who follow dozens of series.</p>
+                        <div class="ix-cta-row">
+                            <a href="{{ route('register') }}" class="ix-btn primary cta">Join ManhwaDeck</a>
+                            <a href="{{ route('login') }}" class="ix-btn lg">Log in</a>
+                        </div>
                     </div>
-
-                    <div class="sc" data-sc="1">
-                        <p class="eyebrow">Your library</p>
+                    <div class="ix-sc">
+                        <p class="ix-eyebrow">Your library</p>
                         <h2>Track every series in one deck.</h2>
-                        <p class="sub">Reading list · progress · favorites — all in one place.</p>
+                        <p class="ix-sub">Reading list · progress · favorites — all in one place.</p>
                     </div>
-
-                    <div class="sc" data-sc="2">
-                        <p class="eyebrow">Automated</p>
+                    <div class="ix-sc">
+                        <p class="ix-eyebrow">Automated</p>
                         <h2>New chapters, automatically.</h2>
-                        <p class="sub">A Python scraper runs on GitHub Actions and posts updates to a protected API.</p>
+                        <p class="ix-sub">A Python scraper runs on GitHub Actions and posts updates to a protected API.</p>
                     </div>
-
-                    <div class="sc" data-sc="3">
-                        <p class="eyebrow">Built for readers</p>
-                        <h2>276 series. Tracked automatically.</h2>
-                        <div class="stats">
-                            <div class="stat"><div class="num">276</div><div class="lbl">Series in catalog</div></div>
-                            <div class="stat"><div class="num" style="color:var(--ok)">100%</div><div class="lbl">Auto-scraped</div></div>
-                            <div class="stat"><div class="num" style="color:var(--gold)">6h</div><div class="lbl">Update schedule</div></div>
-                        </div>
-                        <p class="sub">Laravel · Python · Neon Postgres · GitHub Actions · protected REST API.</p>
-                    </div>
-
-                    <div class="sc" data-sc="4">
-                        <p class="eyebrow">Ready when you are</p>
+                    <div class="ix-sc">
+                        <p class="ix-eyebrow">Ready when you are</p>
                         <h2>Build your deck.</h2>
-                        <p class="sub">Join free, track your first series, and get notified when a new chapter drops.</p>
-                        <div class="cta-row">
-                            <a href="{{ route('register') }}" class="hero-cta">Join ManhwaDeck</a>
-                            <a href="{{ route('login') }}" class="board-btn" style="height:52px;padding:0 26px;">Log in</a>
+                        <p class="ix-sub">Join free, track your first series, and get notified when a new chapter drops.</p>
+                        <div class="ix-stats">
+                            <div class="ix-stat"><div class="num">276</div><div class="lbl">Series in catalog</div></div>
+                            <div class="ix-stat"><div class="num" style="color:var(--ok)">100%</div><div class="lbl">Auto-scraped</div></div>
+                            <div class="ix-stat"><div class="num" style="color:var(--gold)">6h</div><div class="lbl">Update schedule</div></div>
                         </div>
-                        <a href="#feedAnchor" class="skip-link">Skip intro and browse the feed ↓</a>
+                        <div class="ix-cta-row">
+                            <a href="{{ route('register') }}" class="ix-btn primary cta">Join ManhwaDeck</a>
+                            <a href="{{ route('login') }}" class="ix-btn lg">Log in</a>
+                        </div>
+                        <a href="#feedAnchor" class="ix-skip">Skip intro and browse the feed ↓</a>
                     </div>
                 </div>
 
-                <div class="world">
-                    <div class="anchor">
-                        <div class="hero" id="introHero">
+                <div class="ix-world">
+                    <div class="ix-anchor">
+                        <div class="ix-hero">
                             <img src="{{ asset('images/intro-character.webp') }}"
-                                 alt="Manhwa character"
-                                 onerror="this.style.opacity='0'">
+                                 alt="Manhwa character with glowing blue eyes, surrounded by floating dark cards"
+                                 onerror="this.style.opacity='0';console.warn('Intro character not found: public/images/intro-character.webp')">
                         </div>
-                        <div class="ring" id="ring">
-                            @foreach ($introCards as $idx => $card)
-                                <div class="fc" data-i="{{ $idx }}">
-                                    <div class="art">
-                                        <img src="{{ $card['img'] }}" alt="" referrerpolicy="no-referrer">
-                                        <div class="meta"><b>{{ $card['title'] }}</b></div>
-                                    </div>
+                        <div class="ix-ring" id="ixRing">
+                            @foreach ($ixCards as $c)
+                                <div class="ix-fc{{ !empty($c['new']) ? ' has-new' : '' }}">
+                                    <span class="ix-new">New</span>
+                                    <div class="ix-art"><div class="ix-face">
+                                        <div class="ix-bg" style="--c1:{{ $c['c1'] }};--c2:{{ $c['c2'] }}"></div>
+                                        <img src="{{ $c['img'] }}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">
+                                        <div class="ix-meta"><b>{{ $c['title'] }}</b>@if (!empty($c['ch']))<small>Ch. {{ $c['ch'] }}</small>@endif<div class="ix-bar"><s style="width:{{ $c['prog'] }}%"></s></div></div>
+                                    </div></div>
                                 </div>
                             @endforeach
                         </div>
                     </div>
                 </div>
 
-                <div class="mini" aria-hidden="true">
-                    <div class="mc">
-                        <h3>Becoming The Villain’s Family</h3>
-                        <p>Chapter 189 · 11 hours ago</p>
-                    </div>
-                    <div class="mc">
-                        <h3>Your Highness, This Is Just a Novel</h3>
-                        <p>Chapter 33 · 11 hours ago</p>
-                    </div>
+                <div class="ix-mini" aria-hidden="true">
+                    <div class="ix-mc"><h3></h3><p></p><div class="ix-pr"><s></s></div></div>
+                    <div class="ix-mc"><h3></h3><p></p><div class="ix-pr"><s></s></div></div>
                 </div>
 
-                <p class="hint">Scroll ↓</p>
-                <div class="dots" id="dots" role="group" aria-label="Intro steps"></div>
+                <p class="ix-hint">Scroll ↓</p>
+                <div class="ix-dots" id="ixDots" role="group" aria-label="Intro steps"></div>
             </div>
         </section>
     @endguest
@@ -2770,130 +2510,108 @@ body { isolation: isolate; }
         })();
     </script>
 
-    {{-- ── V8 GUEST INTRO JS — exact V8 motion (character fixed) ── --}}
+    {{-- ── GUEST INTRO JS (v8): character stays still, cards pop up, spin and orbit ── --}}
     @guest
         <script>
             (function () {
-                const flow = document.getElementById('flow');
+                var flow = document.getElementById('ixFlow');
                 if (!flow || document.documentElement.classList.contains('intro-seen')) return;
 
-                const stageEl = document.getElementById('introStage');
-                const copy = document.getElementById('copy');
-                const bgword = document.getElementById('bgword');
-                const ring = document.getElementById('ring');
-                const dots = document.getElementById('dots');
+                var stage = document.getElementById('ixStage');
+                var ring = document.getElementById('ixRing');
+                var dotsWrap = document.getElementById('ixDots');
+                var scs = Array.prototype.slice.call(stage.querySelectorAll('.ix-sc'));
+                var words = Array.prototype.slice.call(stage.querySelectorAll('.ix-bgword span'));
+                var mcs = Array.prototype.slice.call(stage.querySelectorAll('.ix-mc'));
+                var cards = Array.prototype.slice.call(ring.querySelectorAll('.ix-fc')).map(function (el) {
+                    return { el: el, face: el.querySelector('.ix-face') };
+                });
+                var SC = scs.length, N = cards.length;
+                var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-                const scs = Array.from(copy.querySelectorAll('.sc'));
-                const bgSpans = Array.from(bgword.querySelectorAll('span'));
-                const fcs = Array.from(ring.querySelectorAll('.fc'));
-                const steps = 5;
-
-                const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-                // Exact V8 card positions — fixed around the character.
-                const cardPos = [
-                    { x: -240, y: -120, z: 60, ry: -18, delay: 0 },
-                    { x:  240, y: -140, z: 30, ry:  18, delay: 0.15 },
-                    { x: -210, y:  140, z: 80, ry: -10, delay: 0.3 },
-                    { x:  230, y:  150, z: 50, ry:  12, delay: 0.45 },
+                /* text for the two glass cards at each step: [title, subtitle, progress % or null] */
+                var MINI = [
+                    [['Now reading', 'Becoming The Villain’s Family · Chapter 189'], ['Your Highness, This Is Just a Novel', 'Chapter 33 · 11 hours ago']],
+                    [['Ch. 137 / 137', 'Finished', 100], ['Ch. 0 / 40', '40 left to read', 10]],
+                    [['3 series on your list have new chapters', 'Checked every 6 hours'], ['Your Highness, This Is Just a Novel', 'Chapter 33 · 11 hours ago']],
+                    [['276 series', 'In the catalog'], ['Every 6 hours', 'New chapters checked']]
                 ];
 
-                // Dots
-                for (let i = 0; i < steps; i++) {
-                    const b = document.createElement('button');
-                    b.className = 'dot' + (i === 0 ? ' on' : '');
-                    b.type = 'button';
-                    b.setAttribute('aria-label', 'Intro step ' + (i + 1));
-                    b.addEventListener('click', () => {
-                        const total = flow.offsetHeight - window.innerHeight;
-                        const target = flow.offsetTop + total * (i / (steps - 1));
-                        window.scrollTo({ top: target, behavior: 'smooth' });
+                var dots = [];
+                for (var i = 0; i < SC; i++) (function (i) {
+                    var b = document.createElement('button');
+                    b.type = 'button'; b.className = 'ix-dot';
+                    b.setAttribute('aria-label', 'Go to step ' + (i + 1) + ' of ' + SC);
+                    b.addEventListener('click', function () {
+                        window.scrollTo({ top: flow.offsetTop + (flow.offsetHeight - window.innerHeight) * (i / SC) + 4 });
                     });
-                    dots.appendChild(b);
-                }
-                const dotEls = Array.from(dots.querySelectorAll('.dot'));
+                    dotsWrap.appendChild(b); dots.push(b);
+                })(i);
+
+                var clamp = function (v, a, b) { return Math.min(b === undefined ? 1 : b, Math.max(a === undefined ? 0 : a, v)); };
+                var smooth = function (t) { t = clamp(t); return t * t * (3 - 2 * t); };
+                var yOff = [-30, 40, -60, 26, -20, 52];
+                var R = 360, cur = -1;
+
+                function size() { R = Math.min(window.innerWidth * (window.innerWidth < 860 ? .34 : .25), 420); }
+                function syncPh() { flow.style.setProperty('--ph', window.innerHeight + 'px'); }
 
                 function setScene(i) {
-                    if (stageEl.dataset.scene === String(i)) return;
-                    stageEl.dataset.scene = String(i);
-                    scs.forEach((el) => el.classList.toggle('on', parseInt(el.dataset.sc, 10) === i));
-                    bgSpans.forEach((el) => el.classList.toggle('on', parseInt(el.dataset.bg, 10) === i));
-                    dotEls.forEach((d, idx) => d.classList.toggle('on', idx === i));
-                }
-
-                // Exact V8 update:
-                //   • Character (#introHero) is NOT moved or rotated.
-                //   • Ring rotates around Y as you scroll.
-                //   • Cards orbit at their fixed 3D offsets and fade in staggered.
-                //   • Scene copy/background words switch across the 5 steps.
-                function update() {
-                    const rect = flow.getBoundingClientRect();
-                    const total = Math.max(1, flow.offsetHeight - window.innerHeight);
-                    const scrolled = Math.min(Math.max(-rect.top, 0), total);
-                    const progress = total > 0 ? scrolled / total : 0;
-
-                    const scene = Math.min(steps - 1, Math.floor(progress * steps));
-                    setScene(scene);
-
-                    if (ring) {
-                        ring.style.transform =
-                            `translateY(calc(var(--ph) * .15)) rotateX(-12deg) rotateY(${progress * 40}deg)`;
-                    }
-
-                    fcs.forEach((fc, idx) => {
-                        const p = cardPos[idx % cardPos.length];
-                        const appear = Math.min(1, Math.max(0, 0.35 + progress * 2 - p.delay));
-                        fc.style.opacity = String(appear);
-                        fc.style.transform =
-                            `translate3d(${p.x + progress * 40}px, ${p.y}px, ${p.z}px) rotateY(${p.ry}deg) scale(${0.85 + appear * 0.15})`;
+                    if (i === cur) return; cur = i;
+                    stage.dataset.scene = i;
+                    scs.forEach(function (e, k) { e.classList.toggle('on', k === i); });
+                    words.forEach(function (e, k) { e.classList.toggle('on', k === i); });
+                    dots.forEach(function (e, k) {
+                        e.classList.toggle('on', k === i);
+                        if (k === i) e.setAttribute('aria-current', 'step'); else e.removeAttribute('aria-current');
                     });
-
-                    // First-visit gate: once past the intro, hide it for the rest of the session.
-                    if (progress > 0.92) {
-                        try { sessionStorage.setItem('md_intro_seen', '1'); } catch (e) {}
-                    }
-                }
-
-                // Keep --ph equal to real viewport height (mobile chrome).
-                function syncPh() {
-                    flow.style.setProperty('--ph', window.innerHeight + 'px');
-                }
-
-                let rafPending = false;
-                function onScroll() {
-                    if (rafPending) return;
-                    rafPending = true;
-                    requestAnimationFrame(() => {
-                        rafPending = false;
-                        update();
+                    MINI[i].forEach(function (m, k) {
+                        var c = mcs[k]; if (!c) return;
+                        c.classList.add('swap');
+                        c.querySelector('h3').textContent = m[0];
+                        c.querySelector('p').textContent = m[1];
+                        var pr = c.querySelector('.ix-pr');
+                        pr.style.display = m[2] == null ? 'none' : 'block';
+                        if (m[2] != null) pr.firstElementChild.style.width = m[2] + '%';
+                        setTimeout(function () { c.classList.remove('swap'); }, 30 + k * 90);
                     });
                 }
 
-                syncPh();
-                update();
+                function frame() {
+                    var p = clamp(-flow.getBoundingClientRect().top / Math.max(1, flow.offsetHeight - window.innerHeight));
+                    setScene(Math.min(SC - 1, Math.floor(p * SC)));
+                    cards.forEach(function (c, i) {
+                        var t = clamp((p - (.04 + i * (.45 / N))) / .17), e = 1 - Math.pow(1 - t, 3);   /* pop-up from the bottom */
+                        var ang = i * 360 / N + p * 340, depth = Math.cos(ang * Math.PI / 180);          /* orbit; depth 1 = in front of the character */
+                        c.el.style.transform =
+                            'translateY(' + ((1 - e) * window.innerHeight * 1.05 + yOff[i % yOff.length]).toFixed(1) + 'px) ' +
+                            'rotateY(' + ang.toFixed(1) + 'deg) translateZ(' + R + 'px) ' +
+                            'rotateY(' + (-ang + (1 - e) * 600).toFixed(1) + 'deg) ' +
+                            'rotateZ(' + ((i % 2 ? 7 : -7) * depth).toFixed(1) + 'deg) scale(' + (1 + depth * .1).toFixed(3) + ')';
+                        c.el.style.opacity = (e * (.55 + .45 * (depth + 1) / 2)).toFixed(2);
+                        c.face.style.opacity = smooth((e - .55) / .35).toFixed(2);                        /* cover fades in once the card stops spinning */
+                    });
+                    /* first visit only: once the intro has been scrolled through, skip it for the rest of the session */
+                    if (p > .92) { try { sessionStorage.setItem('md_intro_seen', '1'); } catch (err) {} }
+                }
 
-                window.addEventListener('scroll', onScroll, { passive: true });
-                window.addEventListener('resize', () => { syncPh(); update(); });
-                window.addEventListener('orientationchange', () => {
-                    setTimeout(() => { syncPh(); update(); }, 120);
+                var pending = false;
+                window.addEventListener('scroll', function () {
+                    if (pending) return; pending = true;
+                    requestAnimationFrame(function () { pending = false; frame(); });
+                }, { passive: true });
+                window.addEventListener('resize', function () { syncPh(); size(); frame(); });
+                window.addEventListener('orientationchange', function () { setTimeout(function () { syncPh(); size(); frame(); }, 120); });
+
+                var skip = flow.querySelector('.ix-skip');
+                if (skip) skip.addEventListener('click', function (e) {
+                    e.preventDefault();
+                    try { sessionStorage.setItem('md_intro_seen', '1'); } catch (err) {}
+                    var a = document.getElementById('feedAnchor');
+                    if (a) a.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' });
                 });
 
-                // Skip link
-                const skip = flow.querySelector('.skip-link');
-                if (skip) {
-                    skip.addEventListener('click', (e) => {
-                        e.preventDefault();
-                        try { sessionStorage.setItem('md_intro_seen', '1'); } catch (err) {}
-                        const anchor = document.getElementById('feedAnchor');
-                        if (anchor) anchor.scrollIntoView({ behavior: 'smooth' });
-                    });
-                }
-
-                if (reduce) {
-                    scs.forEach((el, idx) => el.classList.toggle('on', idx === 0));
-                    bgSpans.forEach((el, idx) => el.classList.toggle('on', idx === 0));
-                    dotEls.forEach((d, idx) => d.classList.toggle('on', idx === 0));
-                }
+                syncPh(); size(); frame();
             })();
         </script>
     @endguest
