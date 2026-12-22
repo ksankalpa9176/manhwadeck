@@ -631,13 +631,61 @@
             color: var(--faint);
         }
 
-        .pagination-wrap {
-            margin-top: 32px;
-            display: flex;
-            justify-content: center;
-            position: relative;
-            z-index: 1;
-        }
+        .default-pagination {
+    margin-top: 32px;
+    display: flex;
+    justify-content: center;
+    position: relative;
+    z-index: 1;
+}
+
+.default-pagination nav,
+.default-pagination nav > div,
+.default-pagination ul {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    list-style: none;
+}
+
+.default-pagination a,
+.default-pagination span {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 38px;
+    height: 38px;
+    padding: 0 13px;
+    border-radius: 999px;
+    border: 1px solid var(--line-hi);
+    background: rgba(255, 255, 255, 0.06);
+    color: var(--muted);
+    font-size: 13.5px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    transition: background 0.2s, color 0.2s, border-color 0.2s;
+}
+
+.default-pagination a:hover {
+    background: rgba(255, 255, 255, 0.14);
+    color: var(--text);
+}
+
+.default-pagination .active span,
+.default-pagination [aria-current="page"] {
+    background: rgba(255, 255, 255, 0.16);
+    border-color: rgba(255, 255, 255, 0.45);
+    color: var(--text);
+}
+
+.default-pagination .disabled span,
+.default-pagination [aria-disabled="true"] {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
 
         @container board (max-width: 700px) {
             .board {
