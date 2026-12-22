@@ -478,10 +478,9 @@
                 </table>
             </div>
 
-            <div class="pagination-wrap">
-                {{ $manhwas->withQueryString()->links('vendor.pagination.manhwa') }}
+            <div class="default-pagination">
+                {{ $manhwas->withQueryString()->links() }}
             </div>
-
         </div>
     </section>
 </body>
