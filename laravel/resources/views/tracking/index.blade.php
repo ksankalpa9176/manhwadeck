@@ -817,6 +817,27 @@
             font-weight: 500;
         }
 
+        .pbar-edit {
+            width: 24px;
+            height: 24px;
+            flex-shrink: 0;
+            border-radius: 6px;
+            border: 0;
+            background: transparent;
+            color: var(--faint);
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: color 0.2s, background 0.2s;
+            padding: 0;
+        }
+
+        .pbar-edit:hover {
+            color: var(--text);
+            background: rgba(255, 255, 255, 0.09);
+        }
+
         /* pinned action buttons */
         .actions {
             display: flex;
@@ -907,6 +928,109 @@
             margin-top: 44px;
             display: flex;
             justify-content: center;
+        }
+
+        /* ══════════════════════════════════════════
+           PROGRESS MODAL
+           ══════════════════════════════════════════ */
+        .progress-modal {
+            position: fixed;
+            inset: 0;
+            z-index: 200;
+            background: rgba(4, 4, 7, 0.74);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .progress-modal.is-open {
+            display: flex;
+        }
+
+        .progress-modal-card {
+            width: 100%;
+            max-width: 400px;
+            border-radius: 22px;
+            padding: 26px;
+            background: linear-gradient(150deg, rgba(40, 38, 52, 0.94), rgba(20, 19, 28, 0.96));
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 30px 80px rgba(0, 0, 0, 0.8);
+        }
+
+        .progress-modal-title {
+            font-family: var(--serif);
+            font-weight: 400;
+            font-size: 26px;
+            line-height: 1.1;
+            margin-bottom: 6px;
+        }
+
+        .progress-modal-sub {
+            font-size: 14px;
+            color: var(--muted);
+            margin-bottom: 18px;
+        }
+
+        .progress-input {
+            width: 100%;
+            height: 46px;
+            padding: 0 14px;
+            border-radius: 12px;
+            border: 1px solid var(--line-hi);
+            background: rgba(255, 255, 255, 0.06);
+            color: var(--text);
+            font-size: 16px;
+            font-family: inherit;
+            outline: none;
+            margin-bottom: 6px;
+        }
+
+        .progress-input:focus {
+            border-color: var(--accent);
+        }
+
+        .progress-hint {
+            font-size: 12.5px;
+            color: var(--faint);
+            margin-bottom: 18px;
+        }
+
+        .progress-modal-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 8px;
+        }
+
+        .progress-btn-ghost,
+        .progress-btn-primary {
+            height: 44px;
+            padding: 0 20px;
+            border-radius: 999px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .progress-btn-ghost {
+            border: 1px solid var(--line-hi);
+            background: transparent;
+            color: var(--text);
+        }
+
+        .progress-btn-ghost:hover {
+            background: rgba(255, 255, 255, 0.08);
+        }
+
+        .progress-btn-primary {
+            border: 0;
+            background: var(--accent);
+            color: #fff;
+        }
+
+        .progress-btn-primary:hover {
+            background: var(--accent-hi);
         }
 
         @container board (max-width: 640px) {
@@ -1126,6 +1250,19 @@
                                     @else
                                         <span class="pbar-status ok">✓</span>
                                     @endif
+                                    @if ($m)
+                                        <button type="button" class="pbar-edit" data-progress-open
+                                            data-manhwa="{{ $m->id }}" data-title="{{ e($m->title) }}"
+                                            data-latest="{{ $latestCh }}" data-read="{{ $readCh }}"
+                                            title="Edit reading progress"
+                                            aria-label="Edit reading progress for {{ $m->title }}">
+                                            <svg width="12" height="12" viewBox="0 0 24 24" fill="none"
+                                                stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                                <path d="M12 20h9" />
+                                                <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4Z" />
+                                            </svg>
+                                        </button>
+                                    @endif
                                 </div>
                             </div>
                         @endif
@@ -1178,6 +1315,76 @@
 
         </div>
     </section>
+
+    {{-- ── READING PROGRESS MODAL ── --}}
+    <div class="progress-modal" id="progressModal" aria-hidden="true">
+        <form class="progress-modal-card glass" method="post" action="" id="progressForm" role="dialog"
+            aria-modal="true" aria-labelledby="progressTitle">
+            @csrf
+            <h3 class="progress-modal-title" id="progressTitle">Update reading progress</h3>
+            <p class="progress-modal-sub" id="progressModalSub"></p>
+
+            <input type="number" step="0.5" min="0" max="9999" class="progress-input"
+                name="chapter" id="progressInput" aria-label="Chapters read" placeholder="Chapters read">
+
+            <p class="progress-hint" id="progressHint"></p>
+
+            <div class="progress-modal-actions">
+                <button type="button" class="progress-btn-ghost" id="progressCancel">Cancel</button>
+                <button type="submit" class="progress-btn-primary">Save progress</button>
+            </div>
+        </form>
+    </div>
+
+    <script>
+        // ── Reading-progress modal ──
+        (function () {
+            const modal = document.getElementById('progressModal');
+            const form = document.getElementById('progressForm');
+            const sub = document.getElementById('progressModalSub');
+            const input = document.getElementById('progressInput');
+            const hint = document.getElementById('progressHint');
+            const cancel = document.getElementById('progressCancel');
+            if (!modal || !form) return;
+
+            let opener = null;
+
+            document.querySelectorAll('[data-progress-open]').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    opener = btn;
+                    const id = btn.dataset.manhwa;
+                    const title = btn.dataset.title || '';
+                    const latest = parseFloat(btn.dataset.latest || '0');
+                    const read = parseFloat(btn.dataset.read || '0');
+
+                    sub.textContent = title;
+                    input.value = read || '';
+                    input.max = latest || 9999;
+                    hint.textContent = latest > 0
+                        ? `Latest chapter is ${latest}. You can set anything from 0 to ${latest}.`
+                        : 'Enter the number of chapters you have read.';
+
+                    form.action = '{{ route('tracking.setProgress', ['manhwa' => '__ID__']) }}'.replace('__ID__', id);
+                    modal.classList.add('is-open');
+                    modal.setAttribute('aria-hidden', 'false');
+                    setTimeout(() => input.focus(), 60);
+                });
+            });
+
+            function close() {
+                modal.classList.remove('is-open');
+                modal.setAttribute('aria-hidden', 'true');
+                if (opener) { opener.focus(); opener = null; }
+            }
+
+            cancel?.addEventListener('click', close);
+            modal?.addEventListener('click', (e) => { if (e.target === modal) close(); });
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape' && modal.classList.contains('is-open')) close();
+            });
+        })();
+    </script>
 
 </body>
 
